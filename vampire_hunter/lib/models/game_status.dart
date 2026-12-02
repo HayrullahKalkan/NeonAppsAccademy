@@ -1,0 +1,1 @@
+enum GameStatus { PLAYING, WON, LOST ,INITIAL}

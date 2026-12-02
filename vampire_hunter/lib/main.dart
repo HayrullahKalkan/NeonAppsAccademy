@@ -1,16 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vampire_hunter/cubit/maze_cubit.dart';
+import 'package:vampire_hunter/screens/welcome_screen.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(const MyApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return BlocProvider(
+      create: (context) => MazeCubit(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Vampire Hunter',
+        theme: ThemeData(
+          useMaterial3: true,
+          brightness: Brightness.dark,
+          scaffoldBackgroundColor: const Color(0xFF161119),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF9B2948),
+            brightness: Brightness.dark,
+          ),
+        ),
+        home: const WelcomeScreen(),
+      ),
     );
   }
 }
