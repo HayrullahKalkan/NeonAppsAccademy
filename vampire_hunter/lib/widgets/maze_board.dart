@@ -1,75 +1,71 @@
 import 'package:flutter/material.dart';
-import 'package:vampire_hunter/models/maze_position.dart';
-import 'package:vampire_hunter/widgets/player_avatar.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../cubit/maze_cubit.dart';
+import '../cubit/maze_state.dart';
+import 'maze_grid.dart';
+import 'maze_fog_layer.dart';
+import 'maze_hint_layer.dart';
+import 'maze_player_layer.dart';
+
+typedef BoardData = ({int levelId, int rows, int columns, bool hasGrid});
 
 class MazeBoard extends StatelessWidget {
-  final int rows;
-  final int columns;
-  final MazePosition playerPosition;
+  final VoidCallback onAnimationCompleted;
 
-  const MazeBoard({
-    super.key,
-    required this.rows,
-    required this.columns,
-    required this.playerPosition,
-  });
+  const MazeBoard({super.key, required this.onAnimationCompleted});
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: columns / rows,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF211A25),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF523344)),
-        ),
-        child: GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: rows * columns,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: 5,
-            mainAxisSpacing: 5,
-          ),
-          itemBuilder: (context, index) {
-            final int row = index ~/ columns;
-            final int column = index % columns;
-
-            final bool isPlayer =
-                row == playerPosition.row && column == playerPosition.column;
-
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              decoration: BoxDecoration(
-                color: isPlayer
-                    ? const Color(0xFF702B40)
-                    : const Color(0xFF302733),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: isPlayer ? Colors.redAccent : const Color(0xFF4C3B4E),
-                ),
-              ),
-              child: Center(
-                child: isPlayer
-                    ? const FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: PlayerAvatar(),
-                      )
-                    : Text(
-                        '$row, $column',
-                        style: const TextStyle(
-                          color: Colors.white24,
-                          fontSize: 12,
-                        ),
-                      ),
-              ),
-            );
-          },
-        ),
+    return BlocSelector<MazeCubit, MazeState, BoardData>(
+      selector: (state) => (
+        levelId: state.level.id,
+        rows: state.level.rows,
+        columns: state.level.columns,
+        hasGrid: state.grid.isNotEmpty,
       ),
+      builder: (context, data) {
+        if (!data.hasGrid) {
+          return const SizedBox.shrink();
+        }
+
+        return AspectRatio(
+          aspectRatio: data.columns / data.rows,
+          child: Container(
+            clipBehavior: Clip.hardEdge,
+            decoration: BoxDecoration(
+              color: const Color(0xFF100D14),
+              border: Border.all(color: const Color(0xFF968095), width: 2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final cellWidth = constraints.maxWidth / data.columns;
+
+                final cellHeight = constraints.maxHeight / data.rows;
+
+                return Stack(
+                  key: ValueKey(data.levelId),
+                  fit: StackFit.expand,
+                  children: [
+                    MazeGrid(rows: data.rows, columns: data.columns),
+
+                    MazeFogLayer(rows: data.rows, columns: data.columns),
+
+                    MazeHintLayer(cellWidth: cellWidth, cellHeight: cellHeight),
+
+                    MazePlayerLayer(
+                      cellWidth: cellWidth,
+                      cellHeight: cellHeight,
+                      onAnimationCompleted: onAnimationCompleted,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }

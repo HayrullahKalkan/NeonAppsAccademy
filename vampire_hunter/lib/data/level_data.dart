@@ -1,0 +1,50 @@
+import '../models/maze_level.dart';
+
+const List<MazeLevel> mazeLevels = [
+  MazeLevel(
+    id: 1,
+    name: "Hunter's Training",
+    description: 'Learn how to navigate the maze.',
+    rows: 3,
+    columns: 3,
+    hintLimit: 0,
+    isTraining: true,
+  ),
+  MazeLevel(
+    id: 2,
+    name: 'The Forgotten Dungeon',
+    description: 'Find your way through the dungeon.',
+    rows: 5,
+    columns: 5,
+    hintLimit: 5,
+  ),
+  MazeLevel(
+    id: 3,
+    name: 'The Dark Forest',
+    description: 'Explore the darkness.',
+    rows: 7,
+    columns: 7,
+    fogEnabled: true,
+    hintLimit: 3,
+  ),
+  MazeLevel(
+    id: 4,
+    name: "Vampire's Castle",
+    description: 'Avoid the deadly traps.',
+    rows: 9,
+    columns: 9,
+    trapCount: 4,
+    fogEnabled: true,
+    hintLimit: 2,
+  ),
+  MazeLevel(
+    id: 5,
+    name: "Dracula's Lair",
+    description: 'Survive the final challenge.',
+    rows: 11,
+    columns: 11,
+    trapCount: 7,
+    fogEnabled: true,
+    hintLimit: 1,
+  ),
+];
