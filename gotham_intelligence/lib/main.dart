@@ -1,16 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
+
+import 'app.dart';
+
+import 'features/citizen/data/datasources/citizen_remote_data_source.dart';
+import 'features/citizen/data/repositories/citizen_repository_impl.dart';
+import 'features/citizen/domain/repositories/citizen_repository.dart';
 
 void main() {
-  runApp(const MainApp());
-}
+  runApp(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<http.Client>(
+          create: (_) => http.Client(),
+          dispose: (client) => client.close(),
+        ),
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+        RepositoryProvider<CitizenRemoteDataSource>(
+          create: (context) =>
+              CitizenRemoteDataSourceImpl(client: context.read<http.Client>()),
+        ),
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+        RepositoryProvider<CitizenRepository>(
+          create: (context) => CitizenRepositoryImpl(
+            remoteDataSource: context.read<CitizenRemoteDataSource>(),
+          ),
+        ),
+      ],
+      child: const GothamApp(),
+    ),
+  );
 }
