@@ -1,0 +1,17 @@
+class ServerException implements Exception {
+  final String message;
+  final int? statusCode;
+
+  const ServerException({required this.message, this.statusCode});
+}
+
+class NetworkException implements Exception {
+  final String message;
+
+  const NetworkException({required this.message});
+}
+
+class ParsingException implements Exception {
+  final String message;
+  const ParsingException({required this.message});
+}
