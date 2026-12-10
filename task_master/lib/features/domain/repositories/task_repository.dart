@@ -1,0 +1,9 @@
+import 'package:task_master/features/domain/entities/task.dart';
+
+abstract class TaskRepository {
+  Future<List<Task>> getTasks();
+
+  Future<void> saveTask(Task task);
+
+  Future<void> deleteTask(String id);
+}

@@ -14,11 +14,7 @@ class TaskLocalDataSource {
     return _taskBox.get(id);
   }
 
-  Future<void> addTask(TaskModel task) async {
-    await _taskBox.put(task.id, task);
-  }
-
-  Future<void> updateTask(TaskModel task) async {
+  Future<void> saveTask(TaskModel task) async {
     await _taskBox.put(task.id, task);
   }
 

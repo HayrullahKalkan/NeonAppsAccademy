@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:task_master/core/constants/hive_constants.dart';
+import 'package:task_master/core/theme/app_theme.dart';
 import 'package:task_master/features/data/datasources/task_local_data_source.dart';
 import 'package:task_master/features/data/models/task_model.dart';
 import 'package:task_master/features/data/repositories/task_repository_impl.dart';
 import 'package:task_master/features/domain/repositories/task_repository.dart';
 import 'package:task_master/features/presentation/cubit/task_cubit.dart';
-import 'package:task_master/features/presentation/cubit/task_state.dart';
+import 'package:task_master/features/presentation/screens/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,51 +43,11 @@ class TaskMasterApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => TaskCubit(repository)..loadTasks(),
-      child: const MaterialApp(
+      child: MaterialApp(
+        title: 'TaskMaster',
         debugShowCheckedModeBanner: false,
-        home: _TestScreen(),
-      ),
-    );
-  }
-}
-
-class _TestScreen extends StatelessWidget {
-  const _TestScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('TaskMaster'),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: BlocBuilder<TaskCubit, TaskState>(
-            builder: (context, state) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Total tasks: ${state.totalCount}'),
-                  const SizedBox(height: 16),
-                  if (state.errorMessage != null)
-                    Text(state.errorMessage!),
-                  ElevatedButton(
-                    onPressed: state.isBusy
-                        ? null
-                        : () {
-                            context.read<TaskCubit>().saveTask(
-                              title: 'Learn Hive',
-                              description: 'Test task',
-                            );
-                          },
-                    child: const Text('Add Test Task'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+        theme: AppTheme.light,
+        home: const HomeScreen(),
       ),
     );
   }
