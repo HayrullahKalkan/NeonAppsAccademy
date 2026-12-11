@@ -5,7 +5,6 @@ import 'package:gotham_intelligence/features/citizen/presentation/cubit/citizen_
 import '../../../../core/widgets/custom_app_bar.dart';
 
 import '../cubit/citizen_cubit.dart';
-import '../cubit/citizen_state.dart';
 
 import '../widgets/citizen_header.dart';
 import '../widgets/citizen_details.dart';

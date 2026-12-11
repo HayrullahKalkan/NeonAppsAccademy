@@ -1,77 +1,74 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lottie_rive/cubit/restoration_state.dart';
-import 'package:lottie_rive/models/restoration_status.dart';
-import 'package:lottie_rive/services/storage_service.dart';
+
+import '../models/restoration_status.dart';
+import '../services/storage_service.dart';
+import 'restoration_state.dart';
 
 class RestorationCubit extends Cubit<RestorationState> {
-  final StorageService _storageService;
+  final StorageService _storage;
 
-  RestorationCubit(this._storageService) : super(RestorationState.initial());
+  RestorationCubit(this._storage, {double savedProgress = 0})
+    : super(RestorationState.fromSavedProgress(savedProgress));
 
   void startRestoration() {
-    if (!state.canStart) return;
-
-    emit(state.copyWith(status: RestorationStatus.running));
+    if (isClosed || !state.canStart) return;
+    emit(state.copyWith(status: RestorationStatus.running, saveFailed: false));
   }
 
   Future<void> stopRestoration() async {
-    if (!state.canStop) return;
-
-    emit(state.copyWith(status: RestorationStatus.paused));
-
-    await _storageService.saveProgress(state.progress);
+    if (isClosed || !state.canStop) return;
+    await _persist(state.copyWith(status: RestorationStatus.paused));
   }
 
-  Future<void> updateProgress(double progress) async {
-    if (!state.isRunning || !progress.isFinite) return;
+  void updateProgress(double progress) {
+    if (isClosed || !state.isRunning || !progress.isFinite) return;
 
-    final newProgress = progress.clamp(0.0, 1.0).toDouble();
+    final next = progress.clamp(state.progress, 1.0);
+    if (next == state.progress) return;
 
-    if (state.progress == newProgress) return;
-
-    final isCompleted = newProgress == 1.0;
-
-    emit(
-      state.copyWith(
-        progress: newProgress,
-        status: isCompleted
-            ? RestorationStatus.completed
-            : RestorationStatus.running,
-      ),
-    );
-
-    if (isCompleted) {
-      await _storageService.saveProgress(newProgress);
+    if (next == 1.0) {
+      unawaited(
+        _persist(
+          const RestorationState(
+            status: RestorationStatus.completed,
+            progress: 1,
+          ),
+        ),
+      );
+    } else {
+      emit(state.copyWith(progress: next));
     }
   }
 
   Future<void> resetRestoration() async {
-    if (!state.canReset) return;
-
-    emit(RestorationState.initial());
-
-    await _storageService.clearProgress();
+    if (isClosed || !state.canReset) return;
+    await _persist(const RestorationState.initial());
   }
 
-  Future<void> loadProgress() async {
-    final savedProgress = await _storageService.loadProgress();
-
-    final progress = savedProgress.isFinite
-        ? savedProgress.clamp(0.0, 1.0).toDouble()
-        : 0.0;
-
-    RestorationStatus status;
-
-    if (progress == 0.0) {
-      status = RestorationStatus.initial;
-    } else if (progress == 1.0) {
-      status = RestorationStatus.completed;
-    } else {
-      status = RestorationStatus.paused;
+  Future<void> retrySave() async {
+    if (isClosed || !state.saveFailed || state.isSaving || state.isRunning) {
+      return;
     }
+    await _persist(state);
+  }
 
-    if (isClosed) return;
-
-    emit(state.copyWith(status: status, progress: progress));
+  // Commit the visual state immediately. Gate new commands until the write
+  // finishes so a delayed pause or completion cannot overwrite a later reset.
+  Future<void> _persist(RestorationState checkpoint) async {
+    emit(checkpoint.copyWith(isSaving: true, saveFailed: false));
+    try {
+      if (checkpoint.isInitial) {
+        await _storage.clearProgress();
+      } else {
+        await _storage.saveProgress(checkpoint.progress);
+      }
+      if (!isClosed) emit(state.copyWith(isSaving: false));
+    } catch (error, stackTrace) {
+      if (isClosed) return;
+      addError(error, stackTrace);
+      emit(state.copyWith(isSaving: false, saveFailed: true));
+    }
   }
 }

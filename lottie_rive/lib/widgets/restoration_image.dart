@@ -22,7 +22,13 @@ class RestorationImage extends StatelessWidget {
             child: ImageFiltered(
               enabled: blur > 0,
               imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-              child: Image.asset(AppAssets.normandyImage, fit: BoxFit.cover),
+              child: Image.asset(
+                AppAssets.normandyImage,
+                fit: BoxFit.cover,
+                semanticLabel: 'Historical photograph of Normandy',
+                errorBuilder: (_, _, _) =>
+                    const Center(child: Text('Photograph unavailable.')),
+              ),
             ),
           ),
         );

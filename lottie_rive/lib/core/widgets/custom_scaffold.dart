@@ -28,6 +28,8 @@ class CustomScaffold extends StatelessWidget {
             ? LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight: constraints.maxHeight,

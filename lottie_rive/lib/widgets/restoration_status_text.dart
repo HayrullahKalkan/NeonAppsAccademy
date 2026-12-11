@@ -17,7 +17,12 @@ class RestorationStatusText extends StatelessWidget {
           child: Text(
             status.message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.grey, fontSize: 14),
+            style: TextStyle(
+              color: status == RestorationStatus.completed
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 14,
+            ),
           ),
         );
       },

@@ -1,4 +1,3 @@
-import 'package:objectbox/objectbox.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -11,15 +10,12 @@ class ObjectBoxService {
 
   static Future<ObjectBoxService> create() async {
     final directory = await getApplicationDocumentsDirectory();
-
-    final store = await openStore(
-      directory: p.join(directory.path, 'aqualis_database'),
-    );
-
-    return ObjectBoxService._(store);
+    return openDirectory(p.join(directory.path, 'aqualis_database'));
   }
 
-  void close() {
-    store.close();
+  static Future<ObjectBoxService> openDirectory(String path) async {
+    return ObjectBoxService._(await openStore(directory: path));
   }
+
+  void close() => store.close();
 }

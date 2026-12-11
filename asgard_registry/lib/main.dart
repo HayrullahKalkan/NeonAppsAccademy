@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/database/database_helper.dart';
 import 'core/theme/app_theme.dart';
 
-import 'features/data/datasources/citizen_local_data_source_impl.dart';
-import 'features/data/repositories/citizen_repository_impl.dart';
-import 'features/domain/repositories/citizen_repository.dart';
-import 'features/presentation/cubit/citizen_cubit.dart';
-import 'features/presentation/screens/citizen_list_screen.dart';
+import 'features/citizens/data/datasources/citizen_local_data_source_impl.dart';
+import 'features/citizens/data/repositories/citizen_repository_impl.dart';
+import 'features/citizens/domain/repositories/citizen_repository.dart';
+import 'features/citizens/presentation/cubit/citizen_cubit.dart';
+import 'features/citizens/presentation/screens/citizen_list_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,14 +29,13 @@ class AsgardApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      lazy: false,
-      create: (_) => CitizenCubit(repository)..loadCitizens(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Asgard Registry',
-        theme: AppTheme.darkTheme,
-        home: const CitizenListScreen(),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Asgard Registry',
+      theme: AppTheme.darkTheme,
+      home: BlocProvider(
+        create: (_) => CitizenCubit(repository)..loadCitizens(),
+        child: const CitizenListScreen(),
       ),
     );
   }

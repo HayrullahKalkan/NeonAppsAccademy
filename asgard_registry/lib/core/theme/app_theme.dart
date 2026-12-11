@@ -7,6 +7,7 @@ class AppTheme {
   static const Color background = Color(0xFF0B1120);
   static const Color surface = Color(0xFF172033);
   static const Color border = Color(0xFF334155);
+  static const Color error = Color(0xFFFF7070);
   static const Color textPrimary = Color(0xFFF1F5F9);
   static const Color textSecondary = Color(0xFF94A3B8);
 
@@ -22,15 +23,15 @@ class AppTheme {
         onSurface: textPrimary,
         onSurfaceVariant: textSecondary,
         outline: border,
-        error: Color(0xFFFF7070),
+        error: error,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: background,
         foregroundColor: textPrimary,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.black,
+        shadowColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: textPrimary,
@@ -60,8 +61,8 @@ class AppTheme {
         border: _inputBorder(border),
         enabledBorder: _inputBorder(border),
         focusedBorder: _inputBorder(primary),
-        errorBorder: _inputBorder(Colors.redAccent),
-        focusedErrorBorder: _inputBorder(Colors.redAccent),
+        errorBorder: _inputBorder(error),
+        focusedErrorBorder: _inputBorder(error),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

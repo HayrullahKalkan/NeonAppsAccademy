@@ -19,6 +19,10 @@ class RestorationAnimation extends StatelessWidget {
         fit: BoxFit.contain,
         repeat: false,
         animate: false,
+        errorBuilder: (_, _, _) => const SizedBox(
+          height: 160,
+          child: Center(child: Text('Restoration animation unavailable.')),
+        ),
       ),
     );
   }
