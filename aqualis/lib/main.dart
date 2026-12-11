@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/database/objectbox_service.dart';
+import 'core/theme/app_theme.dart';
 
 import 'features/data/datasources/coral_local_data_source_impl.dart';
 import 'features/data/repositories/coral_repository_impl.dart';
@@ -35,9 +36,11 @@ class AqualisApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
+      title: 'Aqualis',
       debugShowCheckedModeBanner: false,
-      home: HomeScreen(),
+      theme: AppTheme.darkTheme,
+      home: const HomeScreen(),
     );
   }
 }
