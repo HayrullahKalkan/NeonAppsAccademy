@@ -9,13 +9,13 @@ class RestorationCubit extends Cubit<RestorationState> {
   RestorationCubit(this._storageService) : super(RestorationState.initial());
 
   void startRestoration() {
-    if (state.isRunning || state.isCompleted) return;
+    if (!state.canStart) return;
 
     emit(state.copyWith(status: RestorationStatus.running));
   }
 
   Future<void> stopRestoration() async {
-    if (!state.isRunning) return;
+    if (!state.canStop) return;
 
     emit(state.copyWith(status: RestorationStatus.paused));
 
@@ -26,6 +26,8 @@ class RestorationCubit extends Cubit<RestorationState> {
     if (!state.isRunning || !progress.isFinite) return;
 
     final newProgress = progress.clamp(0.0, 1.0).toDouble();
+
+    if (state.progress == newProgress) return;
 
     final isCompleted = newProgress == 1.0;
 
@@ -44,6 +46,8 @@ class RestorationCubit extends Cubit<RestorationState> {
   }
 
   Future<void> resetRestoration() async {
+    if (!state.canReset) return;
+
     emit(RestorationState.initial());
 
     await _storageService.clearProgress();
@@ -52,7 +56,9 @@ class RestorationCubit extends Cubit<RestorationState> {
   Future<void> loadProgress() async {
     final savedProgress = await _storageService.loadProgress();
 
-    final progress = savedProgress.clamp(0.0, 1.0).toDouble();
+    final progress = savedProgress.isFinite
+        ? savedProgress.clamp(0.0, 1.0).toDouble()
+        : 0.0;
 
     RestorationStatus status;
 

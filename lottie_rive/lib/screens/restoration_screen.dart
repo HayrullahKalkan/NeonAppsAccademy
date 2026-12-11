@@ -7,7 +7,7 @@ import 'package:lottie_rive/models/restoration_status.dart';
 
 import 'package:lottie_rive/widgets/restoration_animation.dart';
 import 'package:lottie_rive/widgets/restoration_controls.dart';
-import 'package:lottie_rive/widgets/restoration_images.dart';
+import 'package:lottie_rive/widgets/restoration_image.dart';
 import 'package:lottie_rive/widgets/restoration_progress.dart';
 
 class RestorationScreen extends StatefulWidget {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import 'package:lottie_rive/core/constants/app_assets.dart';
+
 class RestorationAnimation extends StatelessWidget {
   final AnimationController controller;
 
@@ -10,7 +12,7 @@ class RestorationAnimation extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Lottie.asset(
-        'assets/animations/restoration.json',
+        AppAssets.restorationAnimation,
         controller: controller,
         width: 160,
         height: 160,
