@@ -10,10 +10,15 @@ plugins {
 
 android {
     namespace = "com.example.banana_tree_community"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications Android SDK 37 ile derlenmeyi istiyor.
+    // compileSdk sadece derleme SDK'sıdır; eski telefonlar etkilenmez.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // M11: flutter_local_notifications, Java 8+ zaman API'lerini eski
+        // Android sürümlerinde kullanabilmek için "desugaring" istiyor.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -50,4 +55,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

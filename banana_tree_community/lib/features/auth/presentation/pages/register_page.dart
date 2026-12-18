@@ -4,10 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/auth_policy.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
 import '../widgets/auth_widgets.dart';
 
+/// Daring Duck: "account creation" ekranı. Uygulamanın ilk ekranı ve
+/// çıkış yapıldığında dönülen ekran (router'daki yönlendirme).
 class RegisterPage extends StatelessWidget {
   const RegisterPage({super.key});
 
@@ -57,49 +62,57 @@ class _RegisterViewState extends State<_RegisterView> {
     return BlocConsumer<AuthFormCubit, AuthFormState>(
       listener: showAuthFeedback,
       builder: (context, state) => AuthScaffold(
-        title: 'Topluluğa katıl',
-        subtitle: 'Filizinin büyüme yolculuğunu paylaşmaya başla',
+        title: 'Hesap oluştur',
+        subtitle: 'Filizinin büyüme yolculuğunu toplulukla paylaş.',
         children: [
-          TextField(
+          AppTextField(
             controller: _username,
+            label: 'Kullanıcı adı',
+            icon: Icons.alternate_email,
+            helperText: 'Küçük harf, rakam ve _ (3-20 karakter)',
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Kullanıcı adı',
-              prefixIcon: Icon(Icons.person_outline),
-            ),
+            enabled: !state.isLoading,
           ),
-          const SizedBox(height: 16),
-          TextField(
+          const AuthGap(),
+          AppTextField(
             controller: _email,
+            label: 'E-posta',
+            icon: Icons.mail_outline,
+            helperText:
+                '@${AuthPolicy.teamEmailDomain} adresleri takım üyesi olur',
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              labelText: 'E-posta',
-              prefixIcon: Icon(Icons.mail_outline),
-              helperText:
-                  '@${AuthPolicy.teamEmailDomain} adresleri takım üyesi olur',
-            ),
+            enabled: !state.isLoading,
           ),
-          const SizedBox(height: 16),
-          PasswordField(
+          const AuthGap(),
+          AppTextField(
             controller: _password,
+            label: 'Şifre',
+            icon: Icons.lock_outline,
+            isPassword: true,
             textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.newPassword],
+            enabled: !state.isLoading,
           ),
-          const SizedBox(height: 16),
+          const AuthGap(),
           // Daring Duck: "password and verification password must be equal"
-          PasswordField(
+          AppTextField(
             controller: _passwordConfirmation,
             label: 'Şifre (tekrar)',
+            icon: Icons.lock_outline,
+            isPassword: true,
+            textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
+            enabled: !state.isLoading,
           ),
-          const SizedBox(height: 24),
-          LoadingButton(
+          const SizedBox(height: AppSpacing.xl),
+          PrimaryButton(
             label: 'Kayıt ol',
             isLoading: state.isLoading,
             onPressed: _submit,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           TextButton(
             onPressed: () => context.go(AppRoutes.login),
             child: const Text('Daha önce kayıt oldun mu? Giriş yap'),

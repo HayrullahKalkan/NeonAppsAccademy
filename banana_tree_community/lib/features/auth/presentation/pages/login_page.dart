@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_routes.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
 import '../widgets/auth_widgets.dart';
@@ -51,20 +54,28 @@ class _LoginViewState extends State<_LoginView> {
       listener: showAuthFeedback,
       builder: (context, state) => AuthScaffold(
         title: 'Tekrar hoş geldin',
-        subtitle: 'Banana Tree Community\'ye giriş yap',
+        subtitle: 'Hesabına giriş yap ve topluluğa katıl.',
         children: [
-          TextField(
+          AppTextField(
             controller: _email,
+            label: 'E-posta',
+            icon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              labelText: 'E-posta',
-              prefixIcon: Icon(Icons.mail_outline),
-            ),
+            enabled: !state.isLoading,
           ),
-          const SizedBox(height: 16),
-          PasswordField(controller: _password, onSubmitted: (_) => _submit()),
+          const AuthGap(),
+          AppTextField(
+            controller: _password,
+            label: 'Şifre',
+            icon: Icons.lock_outline,
+            isPassword: true,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) => _submit(),
+            enabled: !state.isLoading,
+          ),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
@@ -72,20 +83,22 @@ class _LoginViewState extends State<_LoginView> {
               child: const Text('Şifremi unuttum'),
             ),
           ),
-          const SizedBox(height: 8),
-          LoadingButton(
+          const SizedBox(height: AppSpacing.sm),
+          PrimaryButton(
             label: 'Giriş yap',
             isLoading: state.isLoading,
             onPressed: _submit,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           // Daring Duck: sendSignInLinkToEmail ile şifresiz giriş
           OutlinedButton.icon(
             onPressed: () => context.push(AppRoutes.emailLink),
             icon: const Icon(Icons.link),
             label: const Text('E-posta linkiyle şifresiz giriş'),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.lg),
+          const Divider(),
+          const SizedBox(height: AppSpacing.sm),
           TextButton(
             onPressed: () => context.go(AppRoutes.register),
             child: const Text('Yeni hesapla kayıt ol'),

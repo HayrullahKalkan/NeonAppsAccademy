@@ -1,0 +1,147 @@
+rules_version = '2';
+
+// Banana Tree Community — Firestore Security Rules
+// Firebase Console → Firestore Database → Rules sekmesine TAMAMINI yapıştır.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Yardımcılar ──
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // E-postası doğrulanmış kullanıcı (token'daki bilgi; uygulama doğrulamadan
+    // sonra getIdToken(true) ile token'ı yeniliyor).
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isNewDocOwner() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    function userDoc(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    // Gönderi/yorumdaki kullanıcı adı, yazanın profilindekiyle aynı olmalı.
+    function usernameMatchesProfile() {
+      return get(userDoc(request.auth.uid)).data.username == request.resource.data.username;
+    }
+
+    function isServerTime() {
+      return request.resource.data.createdAt == request.time;
+    }
+
+    // İsteğe bağlı metin alanı: yok, null ya da en fazla [max] karakter.
+    function optionalText(field, max) {
+      return !(field in request.resource.data)
+        || request.resource.data[field] == null
+        || (request.resource.data[field] is string
+            && request.resource.data[field].size() <= max);
+    }
+
+    // ── Kullanıcı profilleri ──
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(uid);
+
+      // Profil düzenleme: görünen ad ≤ 40, biyografi ≤ 150 karakter.
+      // Kullanıcı adı değişiyorsa yeni ad AYNI işlemde bu kullanıcıya
+      // ayrılmış olmalı (usernames koleksiyonu, transaction).
+      allow update: if isOwner(uid)
+        && optionalText('displayName', 40)
+        && optionalText('bio', 150)
+        && (
+          request.resource.data.username == resource.data.username
+          || getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid
+        );
+
+      // Etheria: cihaz token'ları (sadece sahibi)
+      match /fcmTokens/{token} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ── Kullanıcı adı benzersizliği ──
+    match /usernames/{name} {
+      allow get: if true; // kayıttan önce "bu ad alınmış mı?" kontrolü
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ── Gönderiler ──
+    match /posts/{postId} {
+      function likePath() {
+        return /databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid);
+      }
+
+      allow read: if isSignedIn();
+
+      allow create: if isVerified()
+        && isNewDocOwner()
+        && usernameMatchesProfile()
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && optionalText('authorPhotoUrl', 2048)
+        && (!('likeCount' in request.resource.data) || request.resource.data.likeCount == 0)
+        && isServerTime();
+
+      // Sadece beğeni sayacı değişebilir ve sadece ±1; aynı işlemde
+      // beğeni belgesi de eklenmeli/silinmeli. Sayaç böylece şişirilemez.
+      allow update: if isVerified()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount'])
+        && (
+          (request.resource.data.likeCount == resource.data.get('likeCount', 0) + 1
+            && !exists(likePath()) && existsAfter(likePath()))
+          ||
+          (request.resource.data.likeCount == resource.data.get('likeCount', 0) - 1
+            && exists(likePath()) && !existsAfter(likePath()))
+        );
+
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      // Beğeniler: posts/{postId}/likes/{uid} — kişi başı tek beğeni.
+      match /likes/{uid} {
+        function postPath() {
+          return /databases/$(database)/documents/posts/$(postId);
+        }
+
+        allow read: if isSignedIn();
+        allow create: if isVerified()
+          && uid == request.auth.uid
+          && getAfter(postPath()).data.likeCount == get(postPath()).data.get('likeCount', 0) + 1;
+        allow delete: if isSignedIn()
+          && uid == request.auth.uid
+          && getAfter(postPath()).data.likeCount == get(postPath()).data.get('likeCount', 0) - 1;
+      }
+
+      // Yorumlar
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isVerified()
+          && isNewDocOwner()
+          && usernameMatchesProfile()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 300
+          && isServerTime();
+        allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      }
+    }
+
+    // ── Chasing Legends: takım maskotu ──
+    match /mascots/{mascotId} {
+      allow read: if isSignedIn();
+      allow create: if isVerified()
+        && isNewDocOwner()
+        && request.resource.data.imageUrl is string
+        && request.resource.data.storagePath == 'mascots/' + request.auth.uid + '/' + mascotId
+        && isServerTime();
+    }
+  }
+}

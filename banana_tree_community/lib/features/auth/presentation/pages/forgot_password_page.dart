@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
 import '../widgets/auth_widgets.dart';
@@ -34,6 +37,11 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
     super.dispose();
   }
 
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    context.read<AuthFormCubit>().resetPassword(_email.text);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthFormCubit, AuthFormState>(
@@ -46,20 +54,21 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
         title: 'Şifreni mi unuttun?',
         subtitle: 'E-posta adresini yaz, sana sıfırlama bağlantısı gönderelim.',
         children: [
-          TextField(
+          AppTextField(
             controller: _email,
+            label: 'E-posta',
+            icon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'E-posta',
-              prefixIcon: Icon(Icons.mail_outline),
-            ),
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.email],
+            onSubmitted: (_) => _submit(),
+            enabled: !state.isLoading,
           ),
-          const SizedBox(height: 24),
-          LoadingButton(
+          const SizedBox(height: AppSpacing.xl),
+          PrimaryButton(
             label: 'Bağlantı gönder',
             isLoading: state.isLoading,
-            onPressed: () =>
-                context.read<AuthFormCubit>().resetPassword(_email.text),
+            onPressed: _submit,
           ),
         ],
       ),

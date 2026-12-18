@@ -22,6 +22,11 @@ class CreatePostCubit extends Cubit<CreatePostState> {
     emit(state.copyWith(imagePath: path, status: CreatePostStatus.editing));
   }
 
+  void imageRemoved() {
+    if (state.isUploading) return;
+    emit(const CreatePostState());
+  }
+
   Future<void> submit(String description) async {
     if (state.isUploading) return;
     emit(state.copyWith(status: CreatePostStatus.uploading, progress: 0));

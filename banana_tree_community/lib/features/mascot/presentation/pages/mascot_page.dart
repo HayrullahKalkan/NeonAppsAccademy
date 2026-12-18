@@ -6,6 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/repositories/mascot_repository.dart';
 import '../cubit/mascot_cubit.dart';
@@ -47,11 +52,10 @@ class _MascotView extends StatelessWidget {
           // Görev maddesi 5: URL'yi başka bir ekranda göster
           context.push(AppRoutes.mascotDetail, extra: state.mascot);
         } else if (state.status == MascotStatus.failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message ?? 'Bir hata oluştu.'),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+          showAppSnackBar(
+            context,
+            state.message ?? 'Bir hata oluştu.',
+            isError: true,
           );
         }
       },
@@ -60,28 +64,31 @@ class _MascotView extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Takım maskotu 🏀'),
+            title: const Text('Takım maskotu'),
             bottom: state.isUploading
                 ? PreferredSize(
-                    preferredSize: const Size.fromHeight(4),
+                    preferredSize: const Size.fromHeight(3),
                     child: LinearProgressIndicator(value: state.progress),
                   )
                 : null,
           ),
           body: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
-              const Text(
+              Text(
                 'Evcil hayvanının ya da en sevdiğin hayvanın fotoğrafını '
                 'takımın maskotu yap.',
                 textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xl),
 
               // Görev maddesi 2: fotoğraf seçilince görsel ve yükleme butonu görünür
               if (hasImage) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: AppRadius.lgAll,
                   child: AspectRatio(
                     aspectRatio: 1,
                     child: Image.file(
@@ -90,19 +97,14 @@ class _MascotView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: state.isUploading
-                      ? null
-                      : context.read<MascotCubit>().upload,
-                  icon: const Icon(Icons.cloud_upload_outlined),
-                  label: Text(
-                    state.isUploading
-                        ? 'Yükleniyor %${(state.progress * 100).round()}'
-                        : 'Maskotu yükle',
-                  ),
+                const SizedBox(height: AppSpacing.lg),
+                PrimaryButton(
+                  icon: Icons.cloud_upload_outlined,
+                  isLoading: state.isUploading,
+                  onPressed: context.read<MascotCubit>().upload,
+                  label: 'Maskotu yükle',
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
               ],
 
               // Görev maddesi 1: galeriden seç

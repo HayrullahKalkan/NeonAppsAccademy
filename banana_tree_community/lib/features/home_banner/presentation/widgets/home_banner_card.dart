@@ -1,72 +1,79 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_network_image.dart';
 import '../../domain/entities/home_banner.dart';
 import '../cubit/home_banner_cubit.dart';
 
+/// Hidden Image of Eurovision: başlık, yıl ve görsel Remote Config'ten gelir;
+/// is_banner_hidden true olunca görsel animasyonla gizlenir.
 class HomeBannerCard extends StatelessWidget {
   const HomeBannerCard({super.key});
+
+  static const _imageSize = 56.0;
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBannerCubit, HomeBanner?>(
       builder: (context, banner) {
         if (banner == null) return const SizedBox.shrink();
-
         final theme = Theme.of(context);
-        final onColor = theme.colorScheme.onPrimaryContainer;
 
-        return Card(
-          margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          color: theme.colorScheme.primaryContainer,
-          child: AnimatedSize(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  // Görev: isHidden true ise görsel gizlenir
-                  if (banner.showImage) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: CachedNetworkImage(
-                        imageUrl: banner.imageUrl,
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.cover,
-                        errorWidget: (context, url, error) => const SizedBox(
-                          width: 64,
-                          height: 64,
-                          child: Icon(Icons.broken_image_outlined),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.primaryContainer,
+              borderRadius: AppRadius.lgAll,
+            ),
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Row(
+                  children: [
+                    if (banner.showImage) ...[
+                      ClipRRect(
+                        borderRadius: AppRadius.mdAll,
+                        child: SizedBox.square(
+                          dimension: _imageSize,
+                          child: AppNetworkImage(url: banner.imageUrl),
                         ),
                       ),
+                      const SizedBox(width: AppSpacing.md),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            banner.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: AppColors.onPrimaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(
+                            '${banner.year}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.onPrimaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(width: 12),
                   ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          banner.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: onColor,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${banner.year}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: onColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

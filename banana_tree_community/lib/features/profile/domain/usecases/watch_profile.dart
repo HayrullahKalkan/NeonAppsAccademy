@@ -1,0 +1,9 @@
+import '../entities/user_profile.dart';
+import '../repositories/profile_repository.dart';
+
+class WatchProfile {
+  const WatchProfile(this._repository);
+  final ProfileRepository _repository;
+
+  Stream<UserProfile?> call(String uid) => _repository.watchProfile(uid);
+}

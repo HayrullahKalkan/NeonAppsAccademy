@@ -2,6 +2,8 @@
 <uses-permission
     android:name="android.permission.WRITE_EXTERNAL_STORAGE"
     android:maxSdkVersion="29" />
+    <!-- Etheria (M11): Android 13+ bildirim izni. Çalışma zamanında FCM ister. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="banana_tree_community"
         android:name="${applicationName}"
@@ -33,6 +35,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Etheria (M11): kanal belirtmeyen FCM bildirimleri bu kanala düşer.
+             NotificationChannels.general.id ile AYNI olmalı. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="beacon_general" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

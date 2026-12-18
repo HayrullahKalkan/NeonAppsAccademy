@@ -11,7 +11,13 @@ import '../features/auth/presentation/cubit/auth_cubit.dart';
 import '../features/comments/domain/repositories/comment_repository.dart';
 import '../features/home_banner/domain/repositories/home_banner_repository.dart';
 import '../features/mascot/domain/repositories/mascot_repository.dart';
+import '../features/notifications/domain/repositories/notification_repository.dart';
+import '../features/notifications/domain/usecases/mark_inbox_read.dart';
+import '../features/notifications/domain/usecases/watch_inbox.dart';
+import '../features/notifications/presentation/cubit/notifications_cubit.dart';
 import '../features/posts/domain/repositories/post_repository.dart';
+import '../features/profile/domain/repositories/profile_repository.dart';
+import 'notification_coordinator.dart';
 import 'router.dart';
 
 class BananaTreeApp extends StatefulWidget {
@@ -23,6 +29,8 @@ class BananaTreeApp extends StatefulWidget {
     required this.commentRepository,
     required this.mascotRepository,
     required this.homeBannerRepository,
+    required this.notificationRepository,
+    required this.profileRepository,
   });
 
   final CrashReporter crashReporter;
@@ -31,6 +39,8 @@ class BananaTreeApp extends StatefulWidget {
   final CommentRepository commentRepository;
   final MascotRepository mascotRepository;
   final HomeBannerRepository homeBannerRepository;
+  final NotificationRepository notificationRepository;
+  final ProfileRepository profileRepository;
 
   @override
   State<BananaTreeApp> createState() => _BananaTreeAppState();
@@ -38,18 +48,33 @@ class BananaTreeApp extends StatefulWidget {
 
 class _BananaTreeAppState extends State<BananaTreeApp> {
   late final AuthCubit _authCubit = AuthCubit.of(widget.authRepository);
+
+  /// Bildirim kutusu uygulama boyunca yaşar: alt menüdeki rozet, oturum
+  /// açılmadan önce gelen bildirimi de gösterebilsin.
+  late final NotificationsCubit _notificationsCubit = NotificationsCubit(
+    watchInbox: WatchInbox(widget.notificationRepository),
+    markInboxRead: MarkInboxRead(widget.notificationRepository),
+  );
   late final GoRouter _router = createRouter(_authCubit);
 
   /// Sayfa değişse bile SnackBar gösterebilmek için uygulama düzeyinde messenger.
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
   late final StreamSubscription<AuthState> _authSubscription;
+
+  /// Etheria: bildirim kaydı ve bildirime dokununca yönlendirme.
+  late final NotificationCoordinator _notifications = NotificationCoordinator(
+    authCubit: _authCubit,
+    router: _router,
+    repository: widget.notificationRepository,
+  );
   AuthStatus _previousStatus = AuthStatus.unknown;
 
   @override
   void initState() {
     super.initState();
     _authSubscription = _authCubit.stream.listen(_onAuthChanged);
+    _notifications.start();
   }
 
   void _onAuthChanged(AuthState state) {
@@ -68,7 +93,7 @@ class _BananaTreeAppState extends State<BananaTreeApp> {
       final role = user.isTeamMember ? ' · NeonApps takım üyesi' : '';
       _messengerKey.currentState?.showSnackBar(
         SnackBar(
-          content: Text('Login Successful 🎉 Hoş geldin, ${user.username}$role'),
+          content: Text('Login Successful · Hoş geldin, ${user.username}$role'),
         ),
       );
     }
@@ -78,7 +103,9 @@ class _BananaTreeAppState extends State<BananaTreeApp> {
   @override
   void dispose() {
     _authSubscription.cancel();
+    _notifications.dispose();
     _router.dispose();
+    _notificationsCubit.close();
     _authCubit.close();
     super.dispose();
   }
@@ -99,9 +126,18 @@ class _BananaTreeAppState extends State<BananaTreeApp> {
         RepositoryProvider<HomeBannerRepository>.value(
           value: widget.homeBannerRepository,
         ),
+        RepositoryProvider<NotificationRepository>.value(
+          value: widget.notificationRepository,
+        ),
+        RepositoryProvider<ProfileRepository>.value(
+          value: widget.profileRepository,
+        ),
       ],
-      child: BlocProvider.value(
-        value: _authCubit,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: _authCubit),
+          BlocProvider.value(value: _notificationsCubit),
+        ],
         child: MaterialApp.router(
           title: 'Banana Tree Community',
           debugShowCheckedModeBanner: false,

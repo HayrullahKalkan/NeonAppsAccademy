@@ -8,6 +8,7 @@ import '../../../../core/errors/guard.dart';
 import '../../../../core/gallery/gallery_local_data_source.dart';
 import '../../../../core/storage/storage_paths.dart';
 import '../../../../core/storage/storage_remote_data_source.dart';
+import '../../../../core/storage/upload_with_rollback.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../domain/entities/mascot.dart';
 import '../../domain/repositories/mascot_repository.dart';
@@ -34,33 +35,28 @@ class MascotRepositoryImpl implements MascotRepository {
     final mascotId = _remote.newMascotId();
     final path = StoragePaths.mascotImage(owner.uid, mascotId);
 
-    final imageUrl = await _storage.uploadImage(
+    // Yükle → downloadURL'yi kaydet → başarısızsa dosyayı geri al (ortak akış).
+    return uploadThenWrite<Mascot>(
+      storage: _storage,
       file: File(imagePath),
       path: path,
       onProgress: onProgress,
-    );
-
-    try {
-      await _remote.saveMascot(
-        mascotId: mascotId,
-        data: MascotModel.newMascotDocument(
-          userId: owner.uid,
+      write: (imageUrl) async {
+        await _remote.saveMascot(
+          mascotId: mascotId,
+          data: MascotModel.newMascotDocument(
+            userId: owner.uid,
+            imageUrl: imageUrl,
+            storagePath: path,
+          ),
+        );
+        return Mascot(
+          id: mascotId,
+          ownerId: owner.uid,
           imageUrl: imageUrl,
           storagePath: path,
-        ),
-      );
-    } catch (_) {
-      try {
-        await _storage.delete(path);
-      } catch (_) {}
-      rethrow;
-    }
-
-    return Mascot(
-      id: mascotId,
-      ownerId: owner.uid,
-      imageUrl: imageUrl,
-      storagePath: path,
+        );
+      },
     );
   });
 

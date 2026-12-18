@@ -1,8 +1,13 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_network_image.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/mascot.dart';
 import '../../domain/repositories/mascot_repository.dart';
 import '../cubit/mascot_detail_cubit.dart';
@@ -28,11 +33,9 @@ class _MascotDetailView extends StatelessWidget {
   final Mascot mascot;
 
   Future<void> _copyUrl(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: mascot.imageUrl));
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Bağlantı panoya kopyalandı')),
-    );
+    if (!context.mounted) return;
+    showAppSnackBar(context, 'Bağlantı panoya kopyalandı');
   }
 
   @override
@@ -43,41 +46,33 @@ class _MascotDetailView extends StatelessWidget {
       listenWhen: (previous, current) =>
           previous.status != current.status && current.message != null,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(state.message!),
-            backgroundColor: state.status == SaveStatus.failure
-                ? theme.colorScheme.error
-                : null,
-          ),
+        showAppSnackBar(
+          context,
+          state.message!,
+          isError: state.status == SaveStatus.failure,
         );
       },
       builder: (context, state) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Maskotumuz 🏆')),
+          appBar: AppBar(title: const Text('Maskotumuz')),
           body: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: AppRadius.lgAll,
                 child: AspectRatio(
                   aspectRatio: 1,
-                  child: CachedNetworkImage(
-                    imageUrl: mascot.imageUrl,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) =>
-                        const Center(child: CircularProgressIndicator()),
-                  ),
+                  child: AppNetworkImage(url: mascot.imageUrl),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xl),
               Text('Download URL', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.mdAll,
                 ),
                 child: SelectableText(
                   mascot.imageUrl,
@@ -86,7 +81,7 @@ class _MascotDetailView extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
@@ -95,20 +90,14 @@ class _MascotDetailView extends StatelessWidget {
                   label: const Text('Kopyala'),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
 
               // Görev maddesi 6: "Download Mascot Photo" butonu
-              FilledButton.icon(
-                onPressed: state.isSaving
-                    ? null
-                    : context.read<MascotDetailCubit>().saveToGallery,
-                icon: state.isSaving
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.download),
-                label: const Text('Download Mascot Photo'),
+              PrimaryButton(
+                icon: Icons.download,
+                isLoading: state.isSaving,
+                onPressed: context.read<MascotDetailCubit>().saveToGallery,
+                label: 'Download Mascot Photo',
               ),
             ],
           ),

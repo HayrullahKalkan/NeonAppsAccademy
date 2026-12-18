@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
 import '../widgets/auth_widgets.dart';
@@ -61,17 +65,16 @@ class _EmailLinkViewState extends State<_EmailLinkView> {
           title: 'Şifresiz giriş',
           subtitle: 'E-postana tek kullanımlık bir giriş linki gönderelim.',
           children: [
-            TextField(
+            AppTextField(
               controller: _email,
+              label: 'E-posta',
+              icon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(
-                labelText: 'E-posta',
-                prefixIcon: Icon(Icons.mail_outline),
-              ),
+              enabled: !state.isLoading,
             ),
-            const SizedBox(height: 16),
-            LoadingButton(
+            const AuthGap(),
+            PrimaryButton(
               label: '1. Giriş linki gönder',
               isLoading: state.isLoading,
               onPressed: () {
@@ -79,29 +82,28 @@ class _EmailLinkViewState extends State<_EmailLinkView> {
                 form.sendSignInLink(_email.text);
               },
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.xxl),
             Text(
               'E-postadaki linke DOKUNMA: uzun bas, "Bağlantıyı kopyala" de '
               've buraya yapıştır.',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
+            const SizedBox(height: AppSpacing.sm),
+            AppTextField(
               controller: _link,
+              label: 'Giriş linki',
+              icon: Icons.link,
               keyboardType: TextInputType.url,
-              decoration: InputDecoration(
-                labelText: 'Giriş linki',
-                prefixIcon: const Icon(Icons.link),
-                suffixIcon: IconButton(
-                  tooltip: 'Panodan yapıştır',
-                  icon: const Icon(Icons.content_paste),
-                  onPressed: _pasteLink,
-                ),
+              enabled: !state.isLoading,
+              suffix: IconButton(
+                tooltip: 'Panodan yapıştır',
+                icon: const Icon(Icons.content_paste),
+                onPressed: _pasteLink,
               ),
             ),
-            const SizedBox(height: 16),
+            const AuthGap(),
             OutlinedButton(
               onPressed: state.isLoading
                   ? null

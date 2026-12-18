@@ -5,11 +5,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/repositories/post_repository.dart';
 import '../../domain/usecases/create_post.dart';
 import '../cubit/create_post_cubit.dart';
 
+/// Alt menüdeki "Oluştur" düğmesi bu sayfayı tam ekran açar.
 class CreatePostPage extends StatelessWidget {
   const CreatePostPage({super.key});
 
@@ -58,19 +64,15 @@ class _CreatePostViewState extends State<_CreatePostView> {
   }
 
   void _onStateChanged(BuildContext context, CreatePostState state) {
-    final messenger = ScaffoldMessenger.of(context);
     switch (state.status) {
       case CreatePostStatus.success:
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Gönderin paylaşıldı 🌱')),
-        );
+        showAppSnackBar(context, 'Gönderin paylaşıldı');
         context.pop();
       case CreatePostStatus.failure:
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(state.message ?? 'Bir hata oluştu.'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+        showAppSnackBar(
+          context,
+          state.message ?? 'Bir hata oluştu.',
+          isError: true,
         );
       case CreatePostStatus.editing || CreatePostStatus.uploading:
         break;
@@ -83,42 +85,77 @@ class _CreatePostViewState extends State<_CreatePostView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _onStateChanged,
       builder: (context, state) {
+        final cubit = context.read<CreatePostCubit>();
+        final hasImage = state.imagePath != null;
+
         return PopScope(
           canPop: !state.isUploading, // yükleme sırasında geri tuşu çalışmaz
           child: Scaffold(
             appBar: AppBar(
+              leading: IconButton(
+                tooltip: 'Kapat',
+                icon: const Icon(Icons.close),
+                onPressed: state.isUploading ? null : () => context.pop(),
+              ),
               title: const Text('Yeni gönderi'),
-              actions: [
-                TextButton(
-                  onPressed: state.isUploading ? null : _submit,
-                  child: const Text('Paylaş'),
-                ),
-              ],
               bottom: state.isUploading
                   ? PreferredSize(
-                      preferredSize: const Size.fromHeight(4),
+                      preferredSize: const Size.fromHeight(3),
                       child: LinearProgressIndicator(value: state.progress),
                     )
                   : null,
             ),
-            body: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _ImageBox(
-                  imagePath: state.imagePath,
-                  onTap: state.isUploading ? null : _pickImage,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _description,
-                  enabled: !state.isUploading,
-                  maxLines: 4,
-                  maxLength: CreatePost.maxDescriptionLength,
-                  decoration: const InputDecoration(
-                    hintText: 'Bugün filizin nasıl? 🌱',
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.screen),
+                children: [
+                  _ImagePreview(
+                    imagePath: state.imagePath,
+                    onTap: state.isUploading ? null : _pickImage,
                   ),
-                ),
-              ],
+                  if (hasImage) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        TextButton.icon(
+                          onPressed: state.isUploading ? null : _pickImage,
+                          icon: const Icon(Icons.swap_horiz),
+                          label: const Text('Değiştir'),
+                        ),
+                        TextButton.icon(
+                          onPressed: state.isUploading
+                              ? null
+                              : cubit.imageRemoved,
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Kaldır'),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  TextField(
+                    controller: _description,
+                    enabled: !state.isUploading,
+                    minLines: 3,
+                    maxLines: 6,
+                    maxLength: CreatePost.maxDescriptionLength,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      hintText: 'Bir açıklama yaz…',
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  PrimaryButton(
+                    label: state.isUploading
+                        ? 'Yükleniyor %${(state.progress * 100).round()}'
+                        : 'Paylaş',
+                    isLoading: state.isUploading,
+                    // Fotoğraf seçilmeden buton pasif: doğrulama yine de
+                    // CreatePost usecase'inde (asıl kural orada).
+                    onPressed: hasImage ? _submit : null,
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -127,42 +164,40 @@ class _CreatePostViewState extends State<_CreatePostView> {
   }
 }
 
-class _ImageBox extends StatelessWidget {
-  const _ImageBox({required this.imagePath, required this.onTap});
+class _ImagePreview extends StatelessWidget {
+  const _ImagePreview({required this.imagePath, required this.onTap});
 
   final String? imagePath;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final path = imagePath;
     return AspectRatio(
       aspectRatio: 1,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: imagePath == null
+      child: Material(
+        color: AppColors.surfaceMuted,
+        borderRadius: AppRadius.lgAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: path == null
               ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.add_photo_alternate_outlined,
-                      size: 56,
-                      color: colors.primary,
+                      size: 48,
+                      color: AppColors.primary,
                     ),
-                    const SizedBox(height: 8),
-                    const Text('Galeriden fotoğraf seç'),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Galeriden fotoğraf seç',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                   ],
                 )
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.file(File(imagePath!), fit: BoxFit.cover),
-                ),
+              : Image.file(File(path), fit: BoxFit.cover),
         ),
       ),
     );

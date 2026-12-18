@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Banana Tree Community — Storage Security Rules
+// Firebase Console → Storage → Rules sekmesine TAMAMINI yapıştır.
+// Yol yapısı: {folder}/{uid}/{fileId}  (lib/core/storage/storage_paths.dart)
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{folder}/{userId}/{fileId} {
+      function isAllowedFolder() {
+        return folder in ['posts', 'profile_images', 'mascots'];
+      }
+
+      function isVerifiedOwner() {
+        return request.auth != null
+          && request.auth.uid == userId
+          && request.auth.token.email_verified == true;
+      }
+
+      allow read: if request.auth != null && isAllowedFolder();
+
+      // Sadece resim, en fazla 5 MB.
+      allow create, update: if isAllowedFolder()
+        && isVerifiedOwner()
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.size < 5 * 1024 * 1024;
+
+      allow delete: if isAllowedFolder()
+        && request.auth != null
+        && request.auth.uid == userId;
+    }
+  }
+}

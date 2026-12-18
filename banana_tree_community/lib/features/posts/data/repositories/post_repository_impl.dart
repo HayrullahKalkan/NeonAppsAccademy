@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../../../core/errors/guard.dart';
 import '../../../../core/storage/storage_paths.dart';
 import '../../../../core/storage/storage_remote_data_source.dart';
+import '../../../../core/storage/upload_with_rollback.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../domain/entities/post.dart';
 import '../../domain/repositories/post_repository.dart';
@@ -14,12 +15,32 @@ class PostRepositoryImpl implements PostRepository {
 
   final PostRemoteDataSource _remote;
   final StorageRemoteDataSource _storage;
+
   @override
   Stream<List<Post>> watchPosts({required int limit}) => guardFirebaseStream(
     _remote
         .watchPosts(limit: limit)
         // Stream'in gerçek tipini de List<Post> yap.
         .map<List<Post>>((models) => models),
+  );
+
+  @override
+  Stream<Post?> watchPost(String postId) => guardFirebaseStream(
+    _remote.watchPost(postId).map<Post?>((model) => model),
+  );
+
+  @override
+  Stream<List<Post>> watchUserPosts(String uid) => guardFirebaseStream(
+    _remote.watchUserPosts(uid).map<List<Post>>((models) {
+      final posts = List<Post>.of(models);
+      // createdAt'i henüz yazılmamış (null) gönderi en üstte görünsün.
+      posts.sort((a, b) {
+        final aTime = a.createdAt ?? DateTime.now();
+        final bTime = b.createdAt ?? DateTime.now();
+        return bTime.compareTo(aTime);
+      });
+      return posts;
+    }),
   );
 
   @override
@@ -30,31 +51,34 @@ class PostRepositoryImpl implements PostRepository {
     void Function(double progress)? onProgress,
   }) => guardFirebase(() async {
     final postId = _remote.newPostId();
-    final path = StoragePaths.postImage(author.uid, postId);
-
-    // 1. Önce fotoğraf: URL olmadan gönderi belgesi yazılamaz.
-    final imageUrl = await _storage.uploadImage(
+    await uploadThenWrite<void>(
+      storage: _storage,
       file: File(imagePath),
-      path: path,
+      path: StoragePaths.postImage(author.uid, postId),
       onProgress: onProgress,
-    );
-
-    // 2. Sonra belge. Başarısız olursa fotoğrafı geri al.
-    try {
-      await _remote.createPost(
+      write: (imageUrl) => _remote.createPost(
         postId: postId,
         data: PostModel.newPostDocument(
           userId: author.uid,
           username: author.username,
+          authorPhotoUrl: author.profileImageUrl,
           imageUrl: imageUrl,
           description: description,
         ),
-      );
-    } catch (_) {
-      try {
-        await _storage.delete(path);
-      } catch (_) {}
-      rethrow;
-    }
+      ),
+    );
   });
+
+  @override
+  Stream<bool> watchIsLiked({required String postId, required String uid}) =>
+      guardFirebaseStream(_remote.watchIsLiked(postId: postId, uid: uid));
+
+  @override
+  Future<void> setLike({
+    required String postId,
+    required String uid,
+    required bool liked,
+  }) => guardFirebase(
+    () => _remote.setLike(postId: postId, uid: uid, liked: liked),
+  );
 }

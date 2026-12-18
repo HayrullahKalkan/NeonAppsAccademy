@@ -10,6 +10,8 @@ import '../../domain/usecases/watch_posts.dart';
 
 part 'feed_state.dart';
 
+/// Akış canlı (Firestore snapshots): yeni gönderiler kendiliğinden gelir.
+/// Explore ızgarası da aynı Cubit'i kullanır; ikisi aynı veriyi gösteriyor.
 class FeedCubit extends Cubit<FeedState> {
   FeedCubit({required this._watchPosts}) : super(const FeedState()) {
     _subscribe();
@@ -21,17 +23,33 @@ class FeedCubit extends Cubit<FeedState> {
   final WatchPosts _watchPosts;
   StreamSubscription<List<Post>>? _subscription;
 
-  void _subscribe() {
+  void _subscribe({void Function()? onFirstEvent}) {
     _subscription?.cancel();
+    var first = true;
+    void done() {
+      if (!first) return;
+      first = false;
+      onFirstEvent?.call();
+    }
+
     _subscription = _watchPosts().listen(
-      (posts) => emit(FeedState(status: FeedStatus.success, posts: posts)),
-      onError: (Object error) => emit(
-        FeedState(
-          status: FeedStatus.failure,
-          posts: state.posts, // eldeki listeyi kaybetme
-          message: error is Failure ? error.message : 'Akış yüklenemedi.',
-        ),
-      ),
+      (posts) {
+        done();
+        if (!isClosed) {
+          emit(FeedState(status: FeedStatus.success, posts: posts));
+        }
+      },
+      onError: (Object error) {
+        done();
+        if (isClosed) return;
+        emit(
+          FeedState(
+            status: FeedStatus.failure,
+            posts: state.posts, // eldeki listeyi kaybetme
+            message: error is Failure ? error.message : 'Akış yüklenemedi.',
+          ),
+        );
+      },
     );
   }
 
@@ -39,6 +57,17 @@ class FeedCubit extends Cubit<FeedState> {
   void retry() {
     emit(const FeedState());
     _subscribe();
+  }
+
+  /// Aşağı çekip yenileme. Akış zaten canlı; bu, dinleyiciyi baştan kurar
+  /// (ör. hatadan sonra) ve ilk cevap gelince göstergeyi kapatır.
+  Future<void> refresh() {
+    final completer = Completer<void>();
+    _subscribe(onFirstEvent: completer.complete);
+    return completer.future.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {},
+    );
   }
 
   @override

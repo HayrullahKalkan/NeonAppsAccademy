@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../cubit/auth_form_cubit.dart';
 
+/// Tüm giriş/kayıt ekranlarının ortak iskeleti: marka, başlık, form.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -24,34 +30,26 @@ class AuthScaffold extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.xxl,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    '🌱',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 56),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  const BrandMark(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  Text(title, style: theme.textTheme.headlineSmall),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     subtitle,
-                    textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.xl),
                   ...children,
                 ],
               ),
@@ -63,84 +61,47 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-class PasswordField extends StatefulWidget {
-  const PasswordField({
-    super.key,
-    required this.controller,
-    this.onSubmitted,
-    this.label = 'Şifre',
-    this.textInputAction = TextInputAction.done,
-  });
-
-  final TextEditingController controller;
-  final ValueChanged<String>? onSubmitted;
-  final String label;
-  final TextInputAction textInputAction;
-
-  @override
-  State<PasswordField> createState() => _PasswordFieldState();
-}
-
-class _PasswordFieldState extends State<PasswordField> {
-  bool _obscure = true;
+/// Uygulama logosu yerine geçen sade marka işareti.
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: widget.controller,
-      obscureText: _obscure,
-      textInputAction: widget.textInputAction,
-      onSubmitted: widget.onSubmitted,
-      autofillHints: const [AutofillHints.password],
-      decoration: InputDecoration(
-        labelText: widget.label,
-        prefixIcon: const Icon(Icons.lock_outline),
-        suffixIcon: IconButton(
-          icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-          onPressed: () => setState(() => _obscure = !_obscure),
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: const BoxDecoration(
+            color: AppColors.primaryContainer,
+            borderRadius: AppRadius.mdAll,
+          ),
+          alignment: Alignment.center,
+          child: const Icon(Icons.eco, color: AppColors.primary),
         ),
-      ),
+        const SizedBox(width: AppSpacing.md),
+        const Text('Banana Tree', style: AppTypography.brand),
+      ],
     );
   }
 }
 
-class LoadingButton extends StatelessWidget {
-  const LoadingButton({
-    super.key,
-    required this.label,
-    required this.isLoading,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool isLoading;
-  final VoidCallback onPressed;
+/// Form alanları arasındaki standart boşluk.
+class AuthGap extends StatelessWidget {
+  const AuthGap({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: isLoading ? null : onPressed,
-      child: isLoading
-          ? const SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            )
-          : Text(label),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const SizedBox(height: AppSpacing.lg);
 }
 
 /// BlocListener'da kullanılır: mesaj varsa SnackBar gösterir.
 void showAuthFeedback(BuildContext context, AuthFormState state) {
   final message = state.message;
   if (message == null) return;
-  final isError = state.status == FormStatus.failure;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Theme.of(context).colorScheme.error : null,
-      ),
-    );
+  showAppSnackBar(
+    context,
+    message,
+    isError: state.status == FormStatus.failure,
+  );
 }

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_form_cubit.dart';
 import '../widgets/auth_widgets.dart';
 
+/// Daring Duck: "verify email" ekranı (bağlantıyı gönder butonu dahil).
 class VerifyEmailPage extends StatelessWidget {
   const VerifyEmailPage({super.key});
 
@@ -35,17 +38,18 @@ class _VerifyEmailView extends StatelessWidget {
               '$email adresine bir doğrulama bağlantısı gönderdik. '
               'Bağlantıya tıkladıktan sonra aşağıdaki butona bas.',
           children: [
-            LoadingButton(
+            PrimaryButton(
               label: 'Doğruladım, devam et',
               isLoading: state.isLoading,
               onPressed: form.checkEmailVerified,
             ),
-            const SizedBox(height: 12),
-            OutlinedButton(
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
               onPressed: state.isLoading ? null : form.resendVerification,
-              child: const Text('Bağlantıyı tekrar gönder'),
+              icon: const Icon(Icons.forward_to_inbox_outlined),
+              label: const Text('Doğrulama bağlantısını gönder'),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
             TextButton(
               onPressed: () => context.read<AuthCubit>().logout(),
               child: const Text('Farklı bir hesapla giriş yap'),
