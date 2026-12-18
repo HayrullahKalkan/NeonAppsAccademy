@@ -1,7 +1,6 @@
 import 'package:banana_tree_community/core/errors/exceptions.dart';
 import 'package:banana_tree_community/core/errors/guard.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
+
 
 import '../../../../core/errors/failure.dart';
 import '../../domain/entities/app_user.dart';

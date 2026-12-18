@@ -63,7 +63,6 @@ class DefaultFirebaseOptions {
     projectId: 'bananatreecommunity-da54e',
     storageBucket: 'bananatreecommunity-da54e.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCrWpRjS8L5UTyuqmT0sM9Ztn7b6f-odbA',
     appId: '1:238165222701:ios:5e16167db87e1c6127dfa4',
