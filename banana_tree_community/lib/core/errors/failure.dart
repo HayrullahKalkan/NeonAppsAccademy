@@ -6,3 +6,8 @@ class Failure implements Exception {
   @override
   String toString() => message;
 }
+
+/// Akış (stream) hatalarını kullanıcıya gösterilecek metne çevirir.
+/// Repository hataları Failure'a çevirir; başka bir hata gelirse [fallback].
+String failureMessage(Object error, String fallback) =>
+    error is Failure ? error.message : fallback;

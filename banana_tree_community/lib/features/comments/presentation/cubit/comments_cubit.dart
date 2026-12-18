@@ -48,7 +48,7 @@ class CommentsCubit extends Cubit<CommentsState> {
       onError: (Object error) => emit(
         state.copyWith(
           status: CommentsStatus.failure,
-          message: error is Failure ? error.message : 'Yorumlar yüklenemedi.',
+          message: failureMessage(error, 'Yorumlar yüklenemedi.'),
         ),
       ),
     );

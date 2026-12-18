@@ -14,14 +14,20 @@ class FakePostRepository implements PostRepository {
   /// Testin bitirmesini istediği ana kadar setLike bekler.
   Completer<void>? setLikeGate;
 
-  @override
-  Stream<List<Post>> watchPosts({required int limit}) => const Stream.empty();
+  /// Ekran testleri için gösterilecek gönderiler.
+  List<Post> posts = const [];
 
   @override
-  Stream<Post?> watchPost(String postId) => const Stream.empty();
+  Stream<List<Post>> watchPosts({required int limit}) => Stream.value(posts);
 
   @override
-  Stream<List<Post>> watchUserPosts(String uid) => const Stream.empty();
+  Stream<Post?> watchPost(String postId) => Stream.value(
+    posts.where((post) => post.id == postId).firstOrNull,
+  );
+
+  @override
+  Stream<List<Post>> watchUserPosts(String uid) =>
+      Stream.value(posts.where((post) => post.authorId == uid).toList());
 
   @override
   Future<void> createPost({

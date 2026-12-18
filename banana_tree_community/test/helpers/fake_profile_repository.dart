@@ -7,8 +7,11 @@ class FakeProfileRepository implements ProfileRepository {
   final searchCalls = <String>[];
   List<UserProfile> searchResult = const [];
 
+  /// Ekran testleri için gösterilecek profil.
+  UserProfile? profile;
+
   @override
-  Stream<UserProfile?> watchProfile(String uid) => const Stream.empty();
+  Stream<UserProfile?> watchProfile(String uid) => Stream.value(profile);
 
   @override
   Future<List<UserProfile>> searchByUsername(String prefix) async {

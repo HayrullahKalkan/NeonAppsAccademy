@@ -46,7 +46,7 @@ class FeedCubit extends Cubit<FeedState> {
           FeedState(
             status: FeedStatus.failure,
             posts: state.posts, // eldeki listeyi kaybetme
-            message: error is Failure ? error.message : 'Akış yüklenemedi.',
+            message: failureMessage(error, 'Akış yüklenemedi.'),
           ),
         );
       },

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_radius.dart';
-import '../../core/theme/app_spacing.dart';
+import 'create_nav_icon.dart';
 
 /// Alt menüdeki yerler. Sıra = ekrandaki sıra.
 enum AppTab { home, explore, create, notifications, profile }
@@ -46,7 +45,7 @@ class AppBottomNavigationBar extends StatelessWidget {
             label: 'Keşfet',
           ),
           const NavigationDestination(
-            icon: _CreateIcon(),
+            icon: CreateNavIcon(),
             label: 'Gönderi oluştur',
           ),
           NavigationDestination(
@@ -68,27 +67,6 @@ class AppBottomNavigationBar extends StatelessWidget {
             label: 'Profil',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CreateIcon extends StatelessWidget {
-  const _CreateIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: AppRadius.smAll,
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        child: Icon(Icons.add, color: AppColors.onPrimary),
       ),
     );
   }

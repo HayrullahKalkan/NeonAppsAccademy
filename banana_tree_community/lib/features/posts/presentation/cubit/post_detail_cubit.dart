@@ -56,7 +56,7 @@ class PostDetailCubit extends Cubit<PostDetailState> {
           PostDetailState(
             status: PostDetailStatus.failure,
             post: state.post,
-            message: error is Failure ? error.message : 'Gönderi yüklenemedi.',
+            message: failureMessage(error, 'Gönderi yüklenemedi.'),
           ),
         );
       },

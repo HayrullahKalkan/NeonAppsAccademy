@@ -8,33 +8,26 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
-import '../widgets/auth_widgets.dart';
+import '../widgets/auth_feedback.dart';
+import '../widgets/auth_scaffold.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AuthFormCubit.of(context.read<AuthRepository>()),
-      child: const _LoginView(),
-    );
-  }
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginView extends StatefulWidget {
-  const _LoginView();
-
-  @override
-  State<_LoginView> createState() => _LoginViewState();
-}
-
-class _LoginViewState extends State<_LoginView> {
+class _LoginPageState extends State<LoginPage> {
+  late final AuthFormCubit _form = AuthFormCubit.of(
+    context.read<AuthRepository>(),
+  );
   final _email = TextEditingController();
   final _password = TextEditingController();
 
   @override
   void dispose() {
+    _form.close();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -42,15 +35,13 @@ class _LoginViewState extends State<_LoginView> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    context.read<AuthFormCubit>().login(
-      email: _email.text,
-      password: _password.text,
-    );
+    _form.login(email: _email.text, password: _password.text);
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthFormCubit, AuthFormState>(
+      bloc: _form,
       listener: showAuthFeedback,
       builder: (context, state) => AuthScaffold(
         title: 'Tekrar hoş geldin',
@@ -65,7 +56,7 @@ class _LoginViewState extends State<_LoginView> {
             autofillHints: const [AutofillHints.email],
             enabled: !state.isLoading,
           ),
-          const AuthGap(),
+          const SizedBox(height: AppSpacing.lg),
           AppTextField(
             controller: _password,
             label: 'Şifre',

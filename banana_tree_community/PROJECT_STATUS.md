@@ -27,6 +27,21 @@ Son güncelleme: Yeniden tasarım (R1–R5).
 - Ortak "yükle → yaz → başarısızsa geri al" yardımcısı (`uploadThenWrite`). Gönderi, maskot ve profil fotoğrafı bunu kullanıyor.
 - Firestore ve Storage kuralları `firebase/` klasöründe.
 
+## Kod kalitesi turu (mentor gereksinimleri)
+
+- **Her Dart dosyasında tek ana widget.** Önceden 20 dosyada birden fazla widget vardı; şimdi 0. Sayfalar sadece Cubit kurar ve ekranı bölümlerden birleştirir. Bölümler `presentation/widgets/` altında, her biri kendi dosyasında.
+- **Tekrarlanan arayüz ortak bileşene taşındı** (`core/`):
+  - `pickGalleryImage`: 3 sayfadaki ImagePicker kodu,
+  - `showConfirmDialog`: çıkış ve çökertme onayı,
+  - `CopyableTextBox`: maskot URL'si ve FCM token'ı,
+  - `UploadProgressBar`: gönderi ve maskot yükleme çubuğu,
+  - `SelectedImagePreview`: gönderi ve maskot önizlemesi,
+  - `BrandLogo`: açılış, giriş ekranları ve ana sayfa başlığı,
+  - `LoadingIndicator` / `EmptyStateWidget` / `ErrorStateWidget`: her biri kendi dosyasında.
+- **Yorum listesi comments özelliğine taşındı** (`CommentsSliver`); gönderi detayı onu sadece kullanıyor.
+- **Sınır kontrolleri:** presentation ve domain katmanlarında Firebase importu yok; image_picker sadece `core/gallery`'de; presentation hiçbir `data/` dosyasını import etmiyor. Bu turda `data/` altında hiçbir dosya değişmedi.
+- **En büyük dosya:** 212 satır (`auth_remote_data_source.dart`, veri katmanı). En büyük sayfa: 154 satır (profil düzenleme formu).
+
 ## Firebase'de yapılması gerekenler
 
 1. `firebase/firestore.rules` dosyasının tamamını Console → Firestore → Rules'a yapıştır ve yayınla. Beğeniler ve profil düzenleme yeni kurallar olmadan **izin hatası** verir.
@@ -46,9 +61,38 @@ Son güncelleme: Yeniden tasarım (R1–R5).
 
 ## Doğrulama
 
-- Sandbox'ta Flutter derleyicisi çalışmıyor. Statik kontroller yapıldı: tüm import hedefleri var, parantezler dengeli, kullanılmayan import yok.
-- Asıl doğrulama yerelde: `flutter analyze` ve `flutter test`.
+- Kod yazılan ortamda Flutter ve emülatör yok. Orada sadece statik kontroller yapıldı: import hedefleri, parantez dengesi, kullanılmayan import.
+- **Yerleşim testleri (`test/ui/screen_layout_test.dart`):** 18 ekran (13'ü veriyle, 4'ü boş hâliyle, artı alt menü), 4 koşulda çiziliyor:
+  - küçük telefon (320×568),
+  - büyük yazı (%130),
+  - küçük telefon + büyük yazı,
+  - klavye açık.
+  Çentik ve gezinme çubuğu boşlukları da simüle ediliyor. Taşma (overflow) olursa test başarısız olur.
+- Bu testler emülatörün yerini tutmaz: gerçek görseller, Firebase, izin pencereleri ve geri tuşu davranışı sadece cihazda görülür. Aşağıdaki protokol bunun için.
 - `android/app/build.gradle.kts` içindeki `compileSdk = 37` satırı kalmalı (flutter_local_notifications istiyor).
+
+## Emülatör kontrol protokolü
+
+Hazırlık:
+1. Android Studio → Device Manager'da iki emülatör: küçük ekran (ör. Pixel 4a, API 34) ve büyük ekran (Pixel 8 Pro). Hareketle gezinme (gesture navigation) açık olsun.
+2. `flutter run` ile başlat. Terminali açık tut: taşma olduğunda logda `A RenderFlex overflowed by …` satırı çıkar ve ekranda sarı-siyah şerit görünür.
+3. İkinci hesap için ikinci bir emülatör ya da gerçek telefon (beğeni ve yorumların canlı güncellenmesini görmek için).
+
+Her ekranda bakılacaklar (sarı-siyah şerit, kesik metin, durum çubuğunun ya da alt çubuğun altına giren içerik):
+- Emülatör Ayarlar → Ekran → Yazı tipi boyutu **en büyük**. Tüm ekranları bir tur gez.
+- Yatay çevir (rotate): özellikle Ana sayfa, Gönderi detayı, Profil.
+- Klavye: Kayıt, Giriş, Gönderi oluştur, Gönderi detayındaki yorum alanı, Profili düzenle, Keşfet araması. Yazılan alan klavyenin üstünde kalmalı; alt menü klavyeyle birlikte yukarı fırlamamalı.
+
+Navigasyon:
+- Alt menüde her sekmeye geç, Ana sayfada aşağı kaydır, başka sekmeye geçip dön: kaydırma konumu korunmalı.
+- Aynı sekmeye ikinci kez dokun: sekmenin başına dönmeli.
+- Keşfet / Bildirimler / Profil'deyken geri tuşu (ya da kenardan kaydırma): önce Ana sayfaya dönmeli, Ana sayfada uygulamadan çıkmalı.
+- Gönderi detayı, başka kullanıcının profili, Ayarlar, Maskot: alt menü görünmemeli; geri tuşu açıldığı sekmeye döndürmeli.
+- Gönderi oluştururken yükleme sürerken geri tuşu çalışmamalı.
+- Çıkış yap → hesap oluşturma ekranı; geri tuşu uygulamaya geri sokmamalı.
+- Uygulama kapalıyken `postId` verili bildirime dokun: giriş sonrası gönderi detayı açılmalı, geri tuşu Ana sayfaya dönmeli.
+
+Sorun bulursan: ekran görüntüsü + terminaldeki hata satırı + hangi ekranda ve hangi koşulda (yazı boyutu, klavye, yatay) olduğu.
 
 ## Cihazda elle test listesi
 

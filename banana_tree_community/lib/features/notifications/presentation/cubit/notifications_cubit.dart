@@ -20,8 +20,6 @@ class NotificationsCubit extends Cubit<List<InboxItem>> {
   final MarkInboxRead _markInboxRead;
   StreamSubscription<List<InboxItem>>? _subscription;
 
-  int get unreadCount => state.where((item) => !item.isRead).length;
-
   void markAllRead() => _markInboxRead();
 
   @override

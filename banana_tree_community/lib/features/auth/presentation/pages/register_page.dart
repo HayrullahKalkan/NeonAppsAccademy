@@ -9,30 +9,25 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
-import '../widgets/auth_widgets.dart';
+import '../widgets/auth_feedback.dart';
+import '../widgets/auth_scaffold.dart';
 
 /// Daring Duck: "account creation" ekranı. Uygulamanın ilk ekranı ve
 /// çıkış yapıldığında dönülen ekran (router'daki yönlendirme).
-class RegisterPage extends StatelessWidget {
+///
+/// Form sayfası kalıbı: metin kutularının controller'ları ve formun Cubit'i
+/// aynı State'te yaşar ve birlikte kapatılır.
+class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AuthFormCubit.of(context.read<AuthRepository>()),
-      child: const _RegisterView(),
-    );
-  }
+  State<RegisterPage> createState() => _RegisterPageState();
 }
 
-class _RegisterView extends StatefulWidget {
-  const _RegisterView();
-
-  @override
-  State<_RegisterView> createState() => _RegisterViewState();
-}
-
-class _RegisterViewState extends State<_RegisterView> {
+class _RegisterPageState extends State<RegisterPage> {
+  late final AuthFormCubit _form = AuthFormCubit.of(
+    context.read<AuthRepository>(),
+  );
   final _username = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -40,6 +35,7 @@ class _RegisterViewState extends State<_RegisterView> {
 
   @override
   void dispose() {
+    _form.close();
     _username.dispose();
     _email.dispose();
     _password.dispose();
@@ -49,7 +45,7 @@ class _RegisterViewState extends State<_RegisterView> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    context.read<AuthFormCubit>().register(
+    _form.register(
       username: _username.text,
       email: _email.text,
       password: _password.text,
@@ -60,6 +56,7 @@ class _RegisterViewState extends State<_RegisterView> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthFormCubit, AuthFormState>(
+      bloc: _form,
       listener: showAuthFeedback,
       builder: (context, state) => AuthScaffold(
         title: 'Hesap oluştur',
@@ -73,7 +70,7 @@ class _RegisterViewState extends State<_RegisterView> {
             textInputAction: TextInputAction.next,
             enabled: !state.isLoading,
           ),
-          const AuthGap(),
+          const SizedBox(height: AppSpacing.lg),
           AppTextField(
             controller: _email,
             label: 'E-posta',
@@ -85,7 +82,7 @@ class _RegisterViewState extends State<_RegisterView> {
             autofillHints: const [AutofillHints.email],
             enabled: !state.isLoading,
           ),
-          const AuthGap(),
+          const SizedBox(height: AppSpacing.lg),
           AppTextField(
             controller: _password,
             label: 'Şifre',
@@ -95,7 +92,7 @@ class _RegisterViewState extends State<_RegisterView> {
             autofillHints: const [AutofillHints.newPassword],
             enabled: !state.isLoading,
           ),
-          const AuthGap(),
+          const SizedBox(height: AppSpacing.lg),
           // Daring Duck: "password and verification password must be equal"
           AppTextField(
             controller: _passwordConfirmation,

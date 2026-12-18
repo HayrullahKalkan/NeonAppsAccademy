@@ -3,12 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/time_ago.dart';
-import '../../../../core/widgets/state_views.dart';
+import '../../../../core/widgets/empty_state_widget.dart';
 import '../../domain/entities/inbox_item.dart';
 import '../cubit/notifications_cubit.dart';
+import '../widgets/notification_tile.dart';
 
 /// Bildirimler sekmesi: bu oturumda alınan FCM bildirimleri.
 /// Uydurma bildirim yok; liste boşsa boş durum gösterilir.
@@ -29,11 +27,13 @@ class NotificationsPage extends StatelessWidget {
         title: const Text('Bildirimler'),
         actions: [
           BlocBuilder<NotificationsCubit, List<InboxItem>>(
-            builder: (context, items) => TextButton(
+            // Metin düğmesi dar ekranda ve büyük yazıda başlığı eziyordu.
+            builder: (context, items) => IconButton(
+              tooltip: 'Tümünü okundu say',
+              icon: const Icon(Icons.done_all),
               onPressed: items.any((item) => !item.isRead)
                   ? context.read<NotificationsCubit>().markAllRead
                   : null,
-              child: const Text('Tümünü okundu say'),
             ),
           ),
         ],
@@ -54,7 +54,7 @@ class NotificationsPage extends StatelessWidget {
             separatorBuilder: (context, index) => const Divider(),
             itemBuilder: (context, index) {
               final item = items[index];
-              return _NotificationTile(
+              return NotificationTile(
                 key: ValueKey(item.notification.id ?? item.receivedAt),
                 item: item,
                 onTap: item.notification.postId == null
@@ -65,54 +65,6 @@ class NotificationsPage extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({super.key, required this.item, this.onTap});
-
-  final InboxItem item;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final notification = item.notification;
-    final isAlert = notification.isHighPriority;
-
-    return ListTile(
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.screen,
-        vertical: AppSpacing.xs,
-      ),
-      leading: CircleAvatar(
-        backgroundColor: isAlert
-            ? AppColors.alert.withValues(alpha: 0.12)
-            : AppColors.primaryContainer,
-        foregroundColor: isAlert ? AppColors.alert : AppColors.primary,
-        child: Icon(
-          isAlert ? Icons.warning_amber_rounded : Icons.campaign_outlined,
-        ),
-      ),
-      title: Text(
-        notification.title,
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: isAlert ? AppColors.alert : null,
-        ),
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (notification.body.isNotEmpty) Text(notification.body),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(timeAgo(item.receivedAt), style: theme.textTheme.labelSmall),
-        ],
-      ),
-      trailing: item.isRead
-          ? null
-          : const Icon(Icons.circle, size: 10, color: AppColors.primary),
     );
   }
 }

@@ -50,13 +50,17 @@ class ProfileHeader extends StatelessWidget {
                       style: theme.textTheme.titleLarge,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      '@${profile.username}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                    // Görünen ad varsa kullanıcı adı altında ayrıca görünür;
+                    // yoksa üstteki ad zaten kullanıcı adıdır.
+                    if (profile.nameToShow != profile.username) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        '@${profile.username}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       postCount == null ? '' : '$postCount gönderi',

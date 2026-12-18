@@ -7,48 +7,44 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
-import '../widgets/auth_widgets.dart';
+import '../widgets/auth_feedback.dart';
+import '../widgets/auth_scaffold.dart';
 
-class ForgotPasswordPage extends StatelessWidget {
+class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AuthFormCubit.of(context.read<AuthRepository>()),
-      child: const _ForgotPasswordView(),
-    );
-  }
+  State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
 }
 
-class _ForgotPasswordView extends StatefulWidget {
-  const _ForgotPasswordView();
-
-  @override
-  State<_ForgotPasswordView> createState() => _ForgotPasswordViewState();
-}
-
-class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
+class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
+  late final AuthFormCubit _form = AuthFormCubit.of(
+    context.read<AuthRepository>(),
+  );
   final _email = TextEditingController();
 
   @override
   void dispose() {
+    _form.close();
     _email.dispose();
     super.dispose();
   }
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    context.read<AuthFormCubit>().resetPassword(_email.text);
+    _form.resetPassword(_email.text);
+  }
+
+  void _onStateChanged(BuildContext context, AuthFormState state) {
+    showAuthFeedback(context, state);
+    if (state.status == FormStatus.success) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthFormCubit, AuthFormState>(
-      listener: (context, state) {
-        showAuthFeedback(context, state);
-        if (state.status == FormStatus.success) context.pop();
-      },
+      bloc: _form,
+      listener: _onStateChanged,
       builder: (context, state) => AuthScaffold(
         showBackButton: true,
         title: 'Şifreni mi unuttun?',

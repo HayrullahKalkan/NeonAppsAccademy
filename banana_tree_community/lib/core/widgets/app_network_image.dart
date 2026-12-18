@@ -18,6 +18,8 @@ class AppNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Boş adres (ör. Remote Config'te görsel yok) ağ isteğine gitmesin.
+    if (url.isEmpty) return const ColoredBox(color: AppColors.surfaceMuted);
     return Semantics(
       image: true,
       label: semanticLabel,

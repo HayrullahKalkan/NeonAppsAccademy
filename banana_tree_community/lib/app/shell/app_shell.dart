@@ -56,6 +56,10 @@ class AppShell extends StatelessWidget {
         if (!didPop) _onSelected(context, AppTab.home);
       },
       child: Scaffold(
+        // Klavyeye göre küçülmeyi sekme sayfalarının kendi Scaffold'ları
+        // yapar. İkisi birden yaparsa gövde klavye yüksekliğinin iki katı
+        // küçülür (iç içe Scaffold sorunu).
+        resizeToAvoidBottomInset: false,
         body: navigationShell,
         bottomNavigationBar: BlocSelector<NotificationsCubit, List<InboxItem>, int>(
           selector: (items) => items.where((item) => !item.isRead).length,

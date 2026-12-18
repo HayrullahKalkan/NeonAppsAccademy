@@ -44,6 +44,16 @@ Biçim: **Karar** — Neden — Alternatif (bedeli).
 - **Maskot ve geliştirici araçları Ayarlar'da** — Ana sayfa sade kaldı; geliştirici araçları release'te hiç yok (`AppConfig.showDeveloperTools`).
 - **Çıkış onaylı ve Ayarlar'da** — Yanlışlıkla çıkış yok; çıkıştan sonra router hesap oluşturma ekranına götürüyor (Daring Duck).
 
+## Dosya ve widget düzeni (mentor gereksinimleri)
+
+- **Her dosyada tek ana widget** — Bir ekranın parçası arandığında dosya adı yeterli (`post_caption.dart`); dosyalar kısa ve tek sorumluluklu. — Sayfa dosyasında özel `_X` widget'ları (dosyalar 200+ satıra çıkıyordu).
+- **Sayfa = Cubit kurulumu + bölümlerin birleştirilmesi** (`FeedPage` → `FeedBody`; `ProfilePage` → `ProfileAppBar` + `ProfileBody`) — Sayfayı okuyan, ekranın iskeletini 30 satırda görüyor. — Tüm ekran tek `build` içinde.
+- **Form sayfalarında Cubit'i State tutar** (`late final _form = AuthFormCubit.of(...)`, `dispose`'da kapanır) — Controller'lar ve Cubit aynı ömre sahip; ayrı bir "_View" widget'ına gerek kalmıyor. Okuma sayfaları ise `BlocProvider` kullanıyor çünkü alt bölümler Cubit'e kendileri erişiyor. — Her sayfada Page + _View ikilisi (dosya başına iki widget).
+- **Ortak bileşen eşiği: aynı ağaç en az iki ekranda** — Onay penceresi, kopyalanabilir metin kutusu, yükleme çubuğu, görsel önizleme. Tek ekranda kullanılan küçük parçalar o özelliğin `widgets/` klasöründe kalıyor. — Her iki satırlık widget için ortak bileşen (proje okunmaz hâle gelir).
+- **Durum seçen küçük yardımcı metotlar** (`_postsSliver`, `_emptyState`) — `build` içinde iç içe koşul yerine adı olan bir metot; ayrı widget yapmak sadece dosya sayısını artırırdı. — Her durum için ayrı widget sınıfı.
+- **`pickGalleryImage` core/gallery'de** — Eklenti ayrıntısı (ImagePicker, kalite, boyut) sayfalardan çıktı. Bu bir veri kaynağı değil, kullanıcı etkileşimli bir cihaz servisi; o yüzden repository'ye koymadık. — Her sayfada ImagePicker kurmak (3 kopya).
+- **`failureMessage` yardımcısı** — "Hata Failure ise mesajını göster" satırı 5 Cubit'te tekrarlanıyordu.
+
 ## Açık sorular
 
 - Gönderi silinince yorum ve beğeniler (cascade) — Cloud Functions mı, istemci batch mi?

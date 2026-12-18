@@ -103,7 +103,7 @@ class ProfileCubit extends Cubit<ProfileState> {
         emit(
           state.copyWith(
             status: ProfileStatus.failure,
-            message: error is Failure ? error.message : 'Profil yüklenemedi.',
+            message: failureMessage(error, 'Profil yüklenemedi.'),
           ),
         );
       },
@@ -118,9 +118,7 @@ class ProfileCubit extends Cubit<ProfileState> {
         emit(
           state.copyWith(
             postsLoading: false,
-            postsError: error is Failure
-                ? error.message
-                : 'Gönderiler yüklenemedi.',
+            postsError: failureMessage(error, 'Gönderiler yüklenemedi.'),
           ),
         );
       },

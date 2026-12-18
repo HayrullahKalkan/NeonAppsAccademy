@@ -42,7 +42,7 @@ class MascotDetailCubit extends Cubit<MascotDetailState> {
       emit(
         const MascotDetailState(
           status: SaveStatus.saved,
-          message: 'Maskot galerine kaydedildi 🏀',
+          message: 'Maskot galerine kaydedildi.',
         ),
       );
     } on Failure catch (e) {
