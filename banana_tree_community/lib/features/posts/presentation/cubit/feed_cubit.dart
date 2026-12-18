@@ -11,9 +11,7 @@ import '../../domain/usecases/watch_posts.dart';
 part 'feed_state.dart';
 
 class FeedCubit extends Cubit<FeedState> {
-  FeedCubit({required WatchPosts watchPosts})
-    : _watchPosts = watchPosts,
-      super(const FeedState()) {
+  FeedCubit({required this._watchPosts}) : super(const FeedState()) {
     _subscribe();
   }
 

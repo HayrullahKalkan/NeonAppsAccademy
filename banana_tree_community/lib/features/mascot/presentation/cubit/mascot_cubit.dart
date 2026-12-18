@@ -10,10 +10,8 @@ import '../../domain/usecases/upload_mascot.dart';
 part 'mascot_state.dart';
 
 class MascotCubit extends Cubit<MascotState> {
-  MascotCubit({required UploadMascot uploadMascot, required AppUser owner})
-    : _uploadMascot = uploadMascot,
-      _owner = owner,
-      super(const MascotState());
+  MascotCubit({required this._uploadMascot, required this._owner})
+    : super(const MascotState());
 
   factory MascotCubit.of(MascotRepository repository, AppUser owner) =>
       MascotCubit(uploadMascot: UploadMascot(repository), owner: owner);

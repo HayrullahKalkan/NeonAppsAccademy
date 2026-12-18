@@ -13,9 +13,8 @@ part 'auth_state.dart';
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     required WatchAuthState watchAuthState,
-    required LogoutUser logoutUser,
-  }) : _logoutUser = logoutUser,
-       super(const AuthState.unknown()) {
+    required this._logoutUser,
+  }) : super(const AuthState.unknown()) {
     _subscription = watchAuthState().listen(
       _onUserChanged,
       onError: (_) => emit(const AuthState.unauthenticated()),

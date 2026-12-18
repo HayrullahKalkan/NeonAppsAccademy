@@ -14,15 +14,11 @@ part 'comments_state.dart';
 
 class CommentsCubit extends Cubit<CommentsState> {
   CommentsCubit({
-    required WatchComments watchComments,
-    required AddComment addComment,
-    required String postId,
-    required AppUser author,
-  }) : _watchComments = watchComments,
-       _addComment = addComment,
-       _postId = postId,
-       _author = author,
-       super(const CommentsState()) {
+    required this._watchComments,
+    required this._addComment,
+    required this._postId,
+    required this._author,
+  }) : super(const CommentsState()) {
     _subscribe();
   }
 

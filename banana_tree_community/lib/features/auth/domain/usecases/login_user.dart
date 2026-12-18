@@ -1,6 +1,6 @@
-import 'package:banana_tree_community/core/errors/failure.dart';
-import 'package:banana_tree_community/features/auth/domain/entities/app_user.dart';
-import 'package:banana_tree_community/features/auth/domain/repositories/auth_repository.dart';
+import '../../../../core/errors/failure.dart';
+import '../entities/app_user.dart';
+import '../repositories/auth_repository.dart';
 
 class LoginUser {
   const LoginUser(this._repository);

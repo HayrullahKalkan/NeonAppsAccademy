@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:banana_tree_community/features/home_banner/domain/repositories/home_banner_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +9,7 @@ import '../core/theme/app_theme.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/cubit/auth_cubit.dart';
 import '../features/comments/domain/repositories/comment_repository.dart';
+import '../features/home_banner/domain/repositories/home_banner_repository.dart';
 import '../features/mascot/domain/repositories/mascot_repository.dart';
 import '../features/posts/domain/repositories/post_repository.dart';
 import 'router.dart';
@@ -39,21 +39,45 @@ class BananaTreeApp extends StatefulWidget {
 class _BananaTreeAppState extends State<BananaTreeApp> {
   late final AuthCubit _authCubit = AuthCubit.of(widget.authRepository);
   late final GoRouter _router = createRouter(_authCubit);
-  late final StreamSubscription<AuthState> _crashUserSubscription;
+
+  /// Sayfa değişse bile SnackBar gösterebilmek için uygulama düzeyinde messenger.
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  late final StreamSubscription<AuthState> _authSubscription;
+  AuthStatus _previousStatus = AuthStatus.unknown;
 
   @override
   void initState() {
     super.initState();
-    // Oturum değiştikçe çökme raporlarını kullanıcının uid'iyle eşleştir.
-    // Sadece uid: e-posta ya da kullanıcı adı GÖNDERİLMEZ.
-    _crashUserSubscription = _authCubit.stream.listen(
-      (state) => widget.crashReporter.setUserId(state.user?.uid),
-    );
+    _authSubscription = _authCubit.stream.listen(_onAuthChanged);
+  }
+
+  void _onAuthChanged(AuthState state) {
+    // Crashlytics: raporları uid ile eşleştir. E-posta ya da kullanıcı adı GİTMEZ.
+    widget.crashReporter.setUserId(state.user?.uid);
+
+    // Daring Duck: girişten sonra "Login Successful".
+    // unknown → authenticated, uygulama açılışında oturumun geri yüklenmesidir;
+    // gerçek bir giriş değil, bu yüzden o durumda mesaj göstermiyoruz.
+    final user = state.user;
+    final justLoggedIn =
+        state.status == AuthStatus.authenticated &&
+        (_previousStatus == AuthStatus.unauthenticated ||
+            _previousStatus == AuthStatus.unverified);
+    if (justLoggedIn && user != null) {
+      final role = user.isTeamMember ? ' · NeonApps takım üyesi' : '';
+      _messengerKey.currentState?.showSnackBar(
+        SnackBar(
+          content: Text('Login Successful 🎉 Hoş geldin, ${user.username}$role'),
+        ),
+      );
+    }
+    _previousStatus = state.status;
   }
 
   @override
   void dispose() {
-    _crashUserSubscription.cancel();
+    _authSubscription.cancel();
     _router.dispose();
     _authCubit.close();
     super.dispose();
@@ -82,6 +106,7 @@ class _BananaTreeAppState extends State<BananaTreeApp> {
           title: 'Banana Tree Community',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
+          scaffoldMessengerKey: _messengerKey,
           routerConfig: _router,
         ),
       ),

@@ -3,6 +3,7 @@ abstract final class AppRoutes {
   static const login = '/login';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
+  static const emailLink = '/email-link';
   static const verifyEmail = '/verify-email';
   static const createPost = '/create-post';
   static const commentsPattern = '/posts/:postId/comments';

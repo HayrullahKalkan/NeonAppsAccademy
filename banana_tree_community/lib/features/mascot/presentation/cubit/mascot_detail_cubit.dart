@@ -21,12 +21,8 @@ class MascotDetailState extends Equatable {
 }
 
 class MascotDetailCubit extends Cubit<MascotDetailState> {
-  MascotDetailCubit({
-    required SaveMascotToGallery saveToGallery,
-    required Mascot mascot,
-  }) : _saveToGallery = saveToGallery,
-       _mascot = mascot,
-       super(const MascotDetailState());
+  MascotDetailCubit({required this._saveToGallery, required this._mascot})
+    : super(const MascotDetailState());
 
   factory MascotDetailCubit.of(MascotRepository repository, Mascot mascot) =>
       MascotDetailCubit(

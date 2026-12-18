@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:banana_tree_community/features/mascot/data/datasource/mascot_remote_data_source.dart';
 import 'package:gal/gal.dart';
 
 import '../../../../core/errors/exceptions.dart';
@@ -12,16 +11,15 @@ import '../../../../core/storage/storage_remote_data_source.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../domain/entities/mascot.dart';
 import '../../domain/repositories/mascot_repository.dart';
+import '../datasources/mascot_remote_data_source.dart';
 import '../models/mascot_model.dart';
 
 class MascotRepositoryImpl implements MascotRepository {
   const MascotRepositoryImpl({
-    required MascotRemoteDataSource remote,
-    required StorageRemoteDataSource storage,
-    required GalleryLocalDataSource gallery,
-  }) : _remote = remote,
-       _storage = storage,
-       _gallery = gallery;
+    required this._remote,
+    required this._storage,
+    required this._gallery,
+  });
 
   final MascotRemoteDataSource _remote;
   final StorageRemoteDataSource _storage;

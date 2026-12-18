@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../home_banner/domain/repositories/home_banner_repository.dart';
+import '../../../home_banner/presentation/cubit/home_banner_cubit.dart';
+import '../../../home_banner/presentation/widgets/home_banner_card.dart';
 import '../../domain/repositories/post_repository.dart';
 import '../cubit/feed_cubit.dart';
-import '../../../../core/config/app_config.dart';
 import '../widgets/post_card.dart';
 
 class FeedPage extends StatelessWidget {
@@ -14,8 +17,17 @@ class FeedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => FeedCubit.of(context.read<PostRepository>()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => FeedCubit.of(context.read<PostRepository>()),
+        ),
+        // Eurovision görevi: Remote Config'ten gelen banner
+        BlocProvider(
+          create: (context) =>
+              HomeBannerCubit.of(context.read<HomeBannerRepository>()),
+        ),
+      ],
       child: const _FeedView(),
     );
   }
@@ -53,43 +65,52 @@ class _FeedView extends StatelessWidget {
         icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Paylaş'),
       ),
-      body: BlocBuilder<FeedCubit, FeedState>(
-        builder: (context, state) {
-          if (state.status == FeedStatus.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: Column(
+        children: [
+          const HomeBannerCard(),
+          Expanded(
+            child: BlocBuilder<FeedCubit, FeedState>(
+              builder: (context, state) {
+                if (state.status == FeedStatus.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-          if (state.status == FeedStatus.failure && state.posts.isEmpty) {
-            return _FeedMessage(
-              icon: Icons.cloud_off_outlined,
-              text: state.message ?? 'Akış yüklenemedi.',
-              action: FilledButton(
-                onPressed: context.read<FeedCubit>().retry,
-                child: const Text('Tekrar dene'),
-              ),
-            );
-          }
+                if (state.status == FeedStatus.failure &&
+                    state.posts.isEmpty) {
+                  return _FeedMessage(
+                    icon: Icons.cloud_off_outlined,
+                    text: state.message ?? 'Akış yüklenemedi.',
+                    action: FilledButton(
+                      onPressed: context.read<FeedCubit>().retry,
+                      child: const Text('Tekrar dene'),
+                    ),
+                  );
+                }
 
-          if (state.posts.isEmpty) {
-            return const _FeedMessage(
-              icon: Icons.eco_outlined,
-              text: 'Henüz gönderi yok.\nİlk filizi sen paylaş! 🌱',
-            );
-          }
+                if (state.posts.isEmpty) {
+                  return const _FeedMessage(
+                    icon: Icons.eco_outlined,
+                    text: 'Henüz gönderi yok.\nİlk filizi sen paylaş! 🌱',
+                  );
+                }
 
-          return ListView.builder(
-            padding: const EdgeInsets.only(top: 8, bottom: 96),
-            itemCount: state.posts.length,
-            itemBuilder: (context, index) {
-              final post = state.posts[index];
-              return PostCard(
-                key: ValueKey(post.id),
-                post: post,
-                onCommentsTap: () => context.push(AppRoutes.comments(post.id)),
-              );
-            },
-          );
-        },
+                return ListView.builder(
+                  padding: const EdgeInsets.only(top: 4, bottom: 96),
+                  itemCount: state.posts.length,
+                  itemBuilder: (context, index) {
+                    final post = state.posts[index];
+                    return PostCard(
+                      key: ValueKey(post.id),
+                      post: post,
+                      onCommentsTap: () =>
+                          context.push(AppRoutes.comments(post.id)),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

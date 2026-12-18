@@ -1,21 +1,16 @@
 import 'dart:io';
 
-import 'package:banana_tree_community/features/posts/domain/entities/post.dart';
-
 import '../../../../core/errors/guard.dart';
 import '../../../../core/storage/storage_paths.dart';
 import '../../../../core/storage/storage_remote_data_source.dart';
 import '../../../auth/domain/entities/app_user.dart';
+import '../../domain/entities/post.dart';
 import '../../domain/repositories/post_repository.dart';
 import '../datasources/post_remote_data_source.dart';
 import '../models/post_model.dart';
 
 class PostRepositoryImpl implements PostRepository {
-  const PostRepositoryImpl({
-    required PostRemoteDataSource remote,
-    required StorageRemoteDataSource storage,
-  }) : _remote = remote,
-       _storage = storage;
+  const PostRepositoryImpl({required this._remote, required this._storage});
 
   final PostRemoteDataSource _remote;
   final StorageRemoteDataSource _storage;

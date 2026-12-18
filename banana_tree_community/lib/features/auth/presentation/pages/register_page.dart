@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_routes.dart';
+import '../../../../core/constants/auth_policy.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../cubit/auth_form_cubit.dart';
 import '../widgets/auth_widgets.dart';
@@ -30,12 +31,14 @@ class _RegisterViewState extends State<_RegisterView> {
   final _username = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _passwordConfirmation = TextEditingController();
 
   @override
   void dispose() {
     _username.dispose();
     _email.dispose();
     _password.dispose();
+    _passwordConfirmation.dispose();
     super.dispose();
   }
 
@@ -45,6 +48,7 @@ class _RegisterViewState extends State<_RegisterView> {
       username: _username.text,
       email: _email.text,
       password: _password.text,
+      passwordConfirmation: _passwordConfirmation.text,
     );
   }
 
@@ -73,10 +77,22 @@ class _RegisterViewState extends State<_RegisterView> {
             decoration: const InputDecoration(
               labelText: 'E-posta',
               prefixIcon: Icon(Icons.mail_outline),
+              helperText:
+                  '@${AuthPolicy.teamEmailDomain} adresleri takım üyesi olur',
             ),
           ),
           const SizedBox(height: 16),
-          PasswordField(controller: _password, onSubmitted: (_) => _submit()),
+          PasswordField(
+            controller: _password,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 16),
+          // Daring Duck: "password and verification password must be equal"
+          PasswordField(
+            controller: _passwordConfirmation,
+            label: 'Şifre (tekrar)',
+            onSubmitted: (_) => _submit(),
+          ),
           const SizedBox(height: 24),
           LoadingButton(
             label: 'Kayıt ol',

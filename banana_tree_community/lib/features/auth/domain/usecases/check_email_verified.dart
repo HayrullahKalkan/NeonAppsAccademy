@@ -1,4 +1,4 @@
-import 'package:banana_tree_community/features/auth/domain/repositories/auth_repository.dart';
+import '../repositories/auth_repository.dart';
 
 class CheckEmailVerified {
   const CheckEmailVerified(this._repository);

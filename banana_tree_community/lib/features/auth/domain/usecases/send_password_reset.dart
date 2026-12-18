@@ -1,5 +1,5 @@
-import 'package:banana_tree_community/core/errors/failure.dart';
-import 'package:banana_tree_community/features/auth/domain/repositories/auth_repository.dart';
+import '../../../../core/errors/failure.dart';
+import '../repositories/auth_repository.dart';
 
 class SendPasswordReset {
   const SendPasswordReset(this._repository);

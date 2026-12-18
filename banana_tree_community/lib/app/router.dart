@@ -1,18 +1,19 @@
 import 'dart:async';
 
-import 'package:banana_tree_community/features/developers/presentation/pages/developer_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config.dart';
 import '../core/constants/app_routes.dart';
 import '../features/auth/presentation/cubit/auth_cubit.dart';
+import '../features/auth/presentation/pages/email_link_page.dart';
 import '../features/auth/presentation/pages/forgot_password_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/register_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
 import '../features/auth/presentation/pages/verify_email_page.dart';
 import '../features/comments/presentation/pages/comments_page.dart';
+import '../features/developer/presentation/pages/developer_page.dart';
 import '../features/mascot/domain/entities/mascot.dart';
 import '../features/mascot/presentation/pages/mascot_detail_page.dart';
 import '../features/mascot/presentation/pages/mascot_page.dart';
@@ -23,6 +24,7 @@ const _publicRoutes = {
   AppRoutes.login,
   AppRoutes.register,
   AppRoutes.forgotPassword,
+  AppRoutes.emailLink,
 };
 
 GoRouter createRouter(AuthCubit authCubit) {
@@ -48,6 +50,10 @@ GoRouter createRouter(AuthCubit authCubit) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.emailLink,
+        builder: (context, state) => const EmailLinkPage(),
       ),
       GoRoute(
         path: AppRoutes.verifyEmail,
@@ -94,8 +100,9 @@ GoRouter createRouter(AuthCubit authCubit) {
 
 String? _redirect(AuthStatus status, String location) => switch (status) {
   AuthStatus.unknown => location == AppRoutes.splash ? null : AppRoutes.splash,
+  // Daring Duck: ilk ekran ve çıkıştan sonra dönülen ekran "account creation".
   AuthStatus.unauthenticated =>
-    _publicRoutes.contains(location) ? null : AppRoutes.login,
+    _publicRoutes.contains(location) ? null : AppRoutes.register,
   AuthStatus.unverified =>
     location == AppRoutes.verifyEmail ? null : AppRoutes.verifyEmail,
   AuthStatus.authenticated =>

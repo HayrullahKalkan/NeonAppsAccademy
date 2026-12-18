@@ -1,4 +1,4 @@
-import 'package:banana_tree_community/features/auth/domain/repositories/auth_repository.dart';
+import '../repositories/auth_repository.dart';
 
 class LogoutUser {
   const LogoutUser(this._repository);

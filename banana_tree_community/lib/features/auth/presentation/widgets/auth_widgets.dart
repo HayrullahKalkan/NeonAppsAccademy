@@ -64,10 +64,18 @@ class AuthScaffold extends StatelessWidget {
 }
 
 class PasswordField extends StatefulWidget {
-  const PasswordField({super.key, required this.controller, this.onSubmitted});
+  const PasswordField({
+    super.key,
+    required this.controller,
+    this.onSubmitted,
+    this.label = 'Şifre',
+    this.textInputAction = TextInputAction.done,
+  });
 
   final TextEditingController controller;
   final ValueChanged<String>? onSubmitted;
+  final String label;
+  final TextInputAction textInputAction;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -81,11 +89,11 @@ class _PasswordFieldState extends State<PasswordField> {
     return TextField(
       controller: widget.controller,
       obscureText: _obscure,
-      textInputAction: TextInputAction.done,
+      textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
       autofillHints: const [AutofillHints.password],
       decoration: InputDecoration(
-        labelText: 'Şifre',
+        labelText: widget.label,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),

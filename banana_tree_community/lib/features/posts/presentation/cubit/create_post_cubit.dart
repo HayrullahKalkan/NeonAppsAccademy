@@ -9,10 +9,8 @@ import '../../domain/usecases/create_post.dart';
 part 'create_post_state.dart';
 
 class CreatePostCubit extends Cubit<CreatePostState> {
-  CreatePostCubit({required CreatePost createPost, required AppUser author})
-    : _createPost = createPost,
-      _author = author,
-      super(const CreatePostState());
+  CreatePostCubit({required this._createPost, required this._author})
+    : super(const CreatePostState());
 
   factory CreatePostCubit.of(PostRepository repository, AppUser author) =>
       CreatePostCubit(createPost: CreatePost(repository), author: author);

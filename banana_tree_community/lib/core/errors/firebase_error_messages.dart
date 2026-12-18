@@ -12,6 +12,10 @@ String firebaseErrorMessage(FirebaseException e) => switch (e.code) {
   'user-not-found' => 'E-posta veya şifre hatalı.',
   'user-disabled' => 'Bu hesap devre dışı bırakılmış.',
   'too-many-requests' => 'Çok fazla deneme yaptın, biraz bekle.',
+  'invalid-action-code' => 'Bu link geçersiz ya da daha önce kullanılmış.',
+  'expired-action-code' => 'Linkin süresi dolmuş, yeni bir link iste.',
+  'operation-not-allowed' =>
+    'Bu giriş yöntemi Firebase Console\'da etkin değil.',
   // Ortak (Firestore + Storage)
   'permission-denied' || 'unauthorized' => 'Bu işlem için yetkin yok.',
   'unavailable' || 'network-request-failed' =>

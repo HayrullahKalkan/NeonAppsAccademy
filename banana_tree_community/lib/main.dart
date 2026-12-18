@@ -1,6 +1,3 @@
-import 'package:banana_tree_community/features/home_banner/data/datasources/remote_config_data_source.dart';
-import 'package:banana_tree_community/features/home_banner/data/repositories/home_banner_repository_impl.dart';
-import 'package:banana_tree_community/features/mascot/data/datasource/mascot_remote_data_source.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -12,6 +9,9 @@ import 'features/auth/data/datasources/auth_remote_data_source.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/comments/data/datasources/comment_remote_data_source.dart';
 import 'features/comments/data/repositories/comment_repository_impl.dart';
+import 'features/home_banner/data/datasources/remote_config_data_source.dart';
+import 'features/home_banner/data/repositories/home_banner_repository_impl.dart';
+import 'features/mascot/data/datasources/mascot_remote_data_source.dart';
 import 'features/mascot/data/repositories/mascot_repository_impl.dart';
 import 'features/posts/data/datasources/post_remote_data_source.dart';
 import 'features/posts/data/repositories/post_repository_impl.dart';

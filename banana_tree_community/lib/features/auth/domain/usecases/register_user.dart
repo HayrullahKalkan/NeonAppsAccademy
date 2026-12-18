@@ -10,6 +10,7 @@ class RegisterUser {
   Future<AppUser> call({
     required String email,
     required String password,
+    required String passwordConfirmation,
     required String username,
   }) async {
     final cleanEmail = email.trim().toLowerCase();
@@ -20,10 +21,18 @@ class RegisterUser {
         'Kullanıcı adı 3-20 karakter olmalı; sadece küçük harf, rakam ve _ içerebilir.',
       );
     }
+    // Daring Duck: "email must be a valid email address"
+    if (!AuthPolicy.emailPattern.hasMatch(cleanEmail)) {
+      throw const Failure('Geçerli bir e-posta adresi gir.');
+    }
     if (password.length < AuthPolicy.minPasswordLength) {
       throw const Failure(
         'Şifre en az ${AuthPolicy.minPasswordLength} karakter olmalı.',
       );
+    }
+    // Daring Duck: "password and verification password must be equal"
+    if (password != passwordConfirmation) {
+      throw const Failure('Şifreler birbiriyle aynı değil.');
     }
     const domain = AuthPolicy.allowedEmailDomain;
     if (domain != null && !cleanEmail.endsWith('@$domain')) {

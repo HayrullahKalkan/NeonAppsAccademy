@@ -79,6 +79,13 @@ class _LoginViewState extends State<_LoginView> {
             onPressed: _submit,
           ),
           const SizedBox(height: 16),
+          // Daring Duck: sendSignInLinkToEmail ile şifresiz giriş
+          OutlinedButton.icon(
+            onPressed: () => context.push(AppRoutes.emailLink),
+            icon: const Icon(Icons.link),
+            label: const Text('E-posta linkiyle şifresiz giriş'),
+          ),
+          const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.go(AppRoutes.register),
             child: const Text('Yeni hesapla kayıt ol'),

@@ -1,7 +1,7 @@
-import 'package:banana_tree_community/core/errors/exceptions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../../core/errors/exceptions.dart';
 import '../models/user_model.dart';
 
 abstract interface class AuthRemoteDataSource {
@@ -16,6 +16,11 @@ abstract interface class AuthRemoteDataSource {
   Future<void> sendEmailVerification();
   Future<bool> reloadAndCheckEmailVerified();
   Future<void> sendPasswordResetEmail(String email);
+  Future<void> sendSignInLink(String email);
+  Future<UserModel> signInWithEmailLink({
+    required String email,
+    required String link,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -142,4 +147,66 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> sendPasswordResetEmail(String email) =>
       _auth.sendPasswordResetEmail(email: email);
+
+  /// Daring Duck: sendSignInLinkToEmail.
+  /// Dynamic Links kapandığı için link projenin Firebase Hosting alan adını
+  /// kullanır. Uygulamada App Links kurulu olmadığından kullanıcı linki
+  /// kopyalayıp uygulamaya yapıştırır (karar 2A).
+  @override
+  Future<void> sendSignInLink(String email) => _auth.sendSignInLinkToEmail(
+    email: email,
+    actionCodeSettings: ActionCodeSettings(
+      url: 'https://${_auth.app.options.projectId}.firebaseapp.com/finishSignIn',
+      handleCodeInApp: true,
+      androidPackageName: _androidPackageName,
+      androidInstallApp: false,
+    ),
+  );
+
+  @override
+  Future<UserModel> signInWithEmailLink({
+    required String email,
+    required String link,
+  }) async {
+    final actionLink = _unwrapLink(link);
+    if (!_auth.isSignInWithEmailLink(actionLink)) {
+      throw const InvalidSignInLinkException();
+    }
+
+    final credential = await _auth.signInWithEmailLink(
+      email: email,
+      emailLink: actionLink,
+    );
+    final user = credential.user!;
+
+    // signInWithEmailLink hesap yoksa yenisini AÇAR. Ama bizim hesaplarımızın
+    // kullanıcı adı ve profil belgesi kayıtta oluşuyor; profilsiz hesap
+    // bırakmamak için yeni hesabı geri alıyoruz (register'daki rollback gibi).
+    if (credential.additionalUserInfo?.isNewUser ?? false) {
+      try {
+        await user.delete();
+      } catch (_) {}
+      throw const AccountNotFoundException();
+    }
+    return _buildUser(user);
+  }
+
+  /// Uygulama paket adı: Firebase'e "link bu uygulamaya ait" bilgisini verir.
+  static const _androidPackageName = 'com.example.banana_tree_community';
+
+  /// E-postadaki link Firebase Hosting'in /__/auth/links sayfasını gösterir ve
+  /// asıl giriş linkini `link` parametresinde taşır. Gmail web'den kopyalanan
+  /// linkler ayrıca google.com/url?q=... ile sarılı olabilir. İkisini de açarız.
+  String _unwrapLink(String raw) {
+    var current = raw.trim();
+    for (var i = 0; i < 3; i++) {
+      final uri = Uri.tryParse(current);
+      if (uri == null) break;
+      if (uri.queryParameters.containsKey('oobCode')) break;
+      final inner = uri.queryParameters['link'] ?? uri.queryParameters['q'];
+      if (inner == null || inner.isEmpty) break;
+      current = inner;
+    }
+    return current;
+  }
 }

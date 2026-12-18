@@ -1,8 +1,6 @@
-import 'package:banana_tree_community/core/errors/exceptions.dart';
-import 'package:banana_tree_community/core/errors/guard.dart';
-
-
+import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/errors/guard.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
@@ -42,25 +40,31 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> sendPasswordResetEmail(String email) =>
       _guard(() => _remote.sendPasswordResetEmail(email));
 
-  /// Firebase hatalarını yakalayıp kullanıcıya gösterilecek Failure'a çevirir.
-  Future<T> _guard<T>(Future<T> Function() action) => guardFirebase(() async {
-      try {
-        return await action();
-      } on UsernameTakenException {
-        throw const Failure('Bu kullanıcı adı alınmış, başka bir tane dene.');
-      }
-    });
+  @override
+  Future<void> sendSignInLink(String email) =>
+      _guard(() => _remote.sendSignInLink(email));
 
-  String _authMessage(String code) => switch (code) {
-    'email-already-in-use' => 'Bu e-posta adresi zaten kayıtlı.',
-    'invalid-email' => 'Geçersiz e-posta adresi.',
-    'weak-password' => 'Şifre çok zayıf.',
-    'invalid-credential' ||
-    'wrong-password' ||
-    'user-not-found' => 'E-posta veya şifre hatalı.',
-    'user-disabled' => 'Bu hesap devre dışı bırakılmış.',
-    'too-many-requests' => 'Çok fazla deneme yaptın, biraz bekle.',
-    'network-request-failed' => 'İnternet bağlantını kontrol et.',
-    _ => 'Giriş işlemi başarısız oldu ($code).',
-  };
+  @override
+  Future<AppUser> signInWithEmailLink({
+    required String email,
+    required String link,
+  }) => _guard(() => _remote.signInWithEmailLink(email: email, link: link));
+
+  /// Firebase hatalarını guardFirebase çevirir; Auth'a özgü hataları burada.
+  Future<T> _guard<T>(Future<T> Function() action) => guardFirebase(() async {
+    try {
+      return await action();
+    } on UsernameTakenException {
+      throw const Failure('Bu kullanıcı adı alınmış, başka bir tane dene.');
+    } on InvalidSignInLinkException {
+      throw const Failure(
+        'Yapıştırdığın metin bir giriş linki değil. '
+        'E-postadaki linki uzun basıp "Bağlantıyı kopyala" de.',
+      );
+    } on AccountNotFoundException {
+      throw const Failure(
+        'Bu e-postayla kayıtlı bir hesap yok. Önce kayıt olmalısın.',
+      );
+    }
+  });
 }

@@ -8,22 +8,21 @@ import '../../domain/usecases/login_user.dart';
 import '../../domain/usecases/register_user.dart';
 import '../../domain/usecases/send_email_verification.dart';
 import '../../domain/usecases/send_password_reset.dart';
+import '../../domain/usecases/send_sign_in_link.dart';
+import '../../domain/usecases/sign_in_with_email_link.dart';
 
 part 'auth_form_state.dart';
 
 class AuthFormCubit extends Cubit<AuthFormState> {
   AuthFormCubit({
-    required LoginUser loginUser,
-    required RegisterUser registerUser,
-    required SendPasswordReset sendPasswordReset,
-    required SendEmailVerification sendEmailVerification,
-    required CheckEmailVerified checkEmailVerified,
-  }) : _loginUser = loginUser,
-       _registerUser = registerUser,
-       _sendPasswordReset = sendPasswordReset,
-       _sendEmailVerification = sendEmailVerification,
-       _checkEmailVerified = checkEmailVerified,
-       super(const AuthFormState());
+    required this._loginUser,
+    required this._registerUser,
+    required this._sendPasswordReset,
+    required this._sendEmailVerification,
+    required this._checkEmailVerified,
+    required this._sendSignInLink,
+    required this._signInWithEmailLink,
+  }) : super(const AuthFormState());
 
   factory AuthFormCubit.of(AuthRepository repository) => AuthFormCubit(
     loginUser: LoginUser(repository),
@@ -31,6 +30,8 @@ class AuthFormCubit extends Cubit<AuthFormState> {
     sendPasswordReset: SendPasswordReset(repository),
     sendEmailVerification: SendEmailVerification(repository),
     checkEmailVerified: CheckEmailVerified(repository),
+    sendSignInLink: SendSignInLink(repository),
+    signInWithEmailLink: SignInWithEmailLink(repository),
   );
 
   final LoginUser _loginUser;
@@ -38,6 +39,8 @@ class AuthFormCubit extends Cubit<AuthFormState> {
   final SendPasswordReset _sendPasswordReset;
   final SendEmailVerification _sendEmailVerification;
   final CheckEmailVerified _checkEmailVerified;
+  final SendSignInLink _sendSignInLink;
+  final SignInWithEmailLink _signInWithEmailLink;
 
   Future<void> login({required String email, required String password}) =>
       _run(() => _loginUser(email: email, password: password));
@@ -45,9 +48,15 @@ class AuthFormCubit extends Cubit<AuthFormState> {
   Future<void> register({
     required String email,
     required String password,
+    required String passwordConfirmation,
     required String username,
   }) => _run(
-    () => _registerUser(email: email, password: password, username: username),
+    () => _registerUser(
+      email: email,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+      username: username,
+    ),
   );
 
   Future<void> resetPassword(String email) => _run(
@@ -56,7 +65,7 @@ class AuthFormCubit extends Cubit<AuthFormState> {
   );
 
   Future<void> resendVerification() => _run(
-    _sendEmailVerification,
+    _sendEmailVerification.call,
     successMessage: 'Doğrulama e-postası tekrar gönderildi.',
   );
 
@@ -68,6 +77,18 @@ class AuthFormCubit extends Cubit<AuthFormState> {
       );
     }
   });
+
+  Future<void> sendSignInLink(String email) => _run(
+    () => _sendSignInLink(email),
+    successMessage:
+        'Giriş linki gönderildi. Linki kopyalayıp aşağıdaki alana yapıştır.',
+  );
+
+  /// Başarılı olursa yönlendirmeyi router yapar (AuthCubit → authenticated).
+  Future<void> signInWithEmailLink({
+    required String email,
+    required String link,
+  }) => _run(() => _signInWithEmailLink(email: email, link: link));
 
   /// Tüm işlemler için ortak akış: loading → success / failure
   Future<void> _run(
