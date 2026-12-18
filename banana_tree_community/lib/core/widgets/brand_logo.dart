@@ -22,7 +22,10 @@ class BrandLogo extends StatelessWidget {
         children: [
           Icon(Icons.eco, size: _iconSizeLarge, color: AppColors.primary),
           SizedBox(height: AppSpacing.lg),
-          Text('Banana Tree', style: AppTypography.brand),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('Banana Tree', style: AppTypography.brand),
+          ),
         ],
       );
     }
@@ -31,7 +34,14 @@ class BrandLogo extends StatelessWidget {
       children: [
         Icon(Icons.eco, color: AppColors.primary),
         SizedBox(width: AppSpacing.sm),
-        Text('Banana Tree', style: AppTypography.brand),
+        // Büyük yazı boyutunda dar ekrana sığmazsa logo küçülür; taşmaz ve
+        // kesilmez (bir logonun "Banana Tr…" diye kesilmesi kötü görünür).
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('Banana Tree', style: AppTypography.brand),
+          ),
+        ),
       ],
     );
   }
